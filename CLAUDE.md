@@ -7,3 +7,4 @@
 - Database changes go in `supabase/migrations/` as numbered SQL files the owner runs in the Supabase SQL Editor.
 - The owner is not a developer: finish one milestone at a time and give short numbered steps for anything they must do. Never ask for keys in chat; say which settings screen to paste them into.
 - Deploying: until the site launches publicly, the owner wants every change pushed straight to `main` (Vercel deploys it). After launch, switch to preview branches and only merge to `main` once the owner approves.
+- Before any launch or go-live step, and whenever the owner mentions launching, remind them of the "Before launch: checklist" in `MILESTONES.md` and go through anything still unticked.

@@ -67,6 +67,16 @@ The full product rules are in [SPEC.md](./SPEC.md).
 - Reorder flow, including the "design has changed" notice.
 - A final premium design pass on the storefront and designer.
 
+### Before launch: checklist (must all be done before going public)
+- [ ] Buy the Flyleaf Frames web address (e.g. flyleafframes.com) and connect it in Vercel → Settings → Domains.
+- [ ] Update Supabase → Authentication → URL Configuration: Site URL and Redirect URLs use the new address.
+- [ ] Add **Privacy policy** and **Terms of service** pages to the site. Terms include the no-refunds-for-customer-measurements rule.
+- [ ] Google sign-in: in Google Cloud → Google Auth Platform → **Branding**, add the logo, home page, privacy and terms links, and the new domain under Authorized domains; add the domain to the web client's JavaScript origins; then **Audience → Publish app**. It's in "Testing" until then, so only listed test users can use Google sign-in.
+- [ ] Optional: a custom Supabase auth domain, so Google's screen says Flyleaf Frames instead of the supabase.co address.
+- [ ] Connect Resend for sign-in and order emails (Supabase's built-in sender is heavily rate-limited).
+- [ ] Switch Stripe from test mode to live keys.
+- [ ] Deploy workflow: stop pushing straight to `main`; use preview branches and merge only after approval (see CLAUDE.md).
+
 ### Later
 - Outside sellers: seller sign-up, their own designs, their own fees and payouts.
 - Automatic saving, order audit history, custom watermark text, optional book flaps.
