@@ -6,18 +6,18 @@ export async function SiteHeader() {
   const user = await getCurrentUser();
 
   return (
-    <header className="border-b border-line bg-paper/80 backdrop-blur">
+    <header className="border-b border-line bg-night/80 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
         <Link href="/" className="font-display text-2xl tracking-tight">
           Flyleaf
         </Link>
         <nav className="flex items-center gap-6 text-sm">
           {user ? (
-            <Link href="/account" className="rounded-full border border-ink/20 px-4 py-2 hover:border-ink/50">
+            <Link href="/account" className="border border-bone/25 px-4 py-2 hover:border-bone/60">
               My account
             </Link>
           ) : (
-            <Link href="/sign-in" className="rounded-full bg-ink px-4 py-2 text-paper hover:bg-ink/85">
+            <Link href="/sign-in" className="bg-brass px-4 py-2 text-night hover:bg-brass/85">
               Sign in
             </Link>
           )}
@@ -30,7 +30,7 @@ export async function SiteHeader() {
 /** Shown for a moment while the header checks whether someone is signed in. */
 export function SiteHeaderFallback() {
   return (
-    <header className="border-b border-line bg-paper/80">
+    <header className="border-b border-line bg-night/80">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
         <Link href="/" className="font-display text-2xl tracking-tight">
           Flyleaf

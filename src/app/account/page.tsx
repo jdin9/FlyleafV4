@@ -13,7 +13,7 @@ export default function AccountPage() {
   return (
     <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-20">
       <h1 className="font-display text-4xl tracking-tight">My account</h1>
-      <Suspense fallback={<p className="mt-10 text-ink-soft">Loading…</p>}>
+      <Suspense fallback={<p className="mt-10 text-ash">Loading…</p>}>
         <AccountDetails />
       </Suspense>
     </main>
@@ -29,23 +29,23 @@ async function AccountDetails() {
 
   return (
     <>
-      <dl className="mt-10 divide-y divide-line rounded-2xl border border-line bg-white">
+      <dl className="mt-10 divide-y divide-line border border-line bg-coal">
         <div className="flex justify-between gap-4 px-6 py-4">
-          <dt className="text-ink-soft">Email</dt>
+          <dt className="text-ash">Email</dt>
           <dd className="font-medium">{user.email}</dd>
         </div>
         <div className="flex justify-between gap-4 px-6 py-4">
-          <dt className="text-ink-soft">Status</dt>
-          <dd className={verified ? "font-medium text-fold" : "font-medium text-red-700"}>
+          <dt className="text-ash">Status</dt>
+          <dd className={verified ? "font-medium text-fold" : "font-medium text-red-400"}>
             {verified ? "Verified" : "Not verified yet"}
           </dd>
         </div>
       </dl>
 
-      <p className="mt-6 text-sm text-ink-soft">Saved designs and orders will appear here in a later update.</p>
+      <p className="mt-6 text-sm text-ash">Saved designs and orders will appear here in a later update.</p>
 
       <form action={signOut} className="mt-10">
-        <button type="submit" className="rounded-full border border-ink/20 px-5 py-2 text-sm hover:border-ink/50">
+        <button type="submit" className="border border-bone/25 px-5 py-2 text-sm hover:border-bone/60">
           Sign out
         </button>
       </form>

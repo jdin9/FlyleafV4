@@ -9,15 +9,15 @@ export default function Home() {
         <h1 className="mt-5 font-display text-5xl leading-[1.05] tracking-tight md:text-6xl">
           Judge every book by its cover.
         </h1>
-        <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-soft">
+        <p className="mt-6 max-w-xl text-lg leading-relaxed text-ash">
           Design covers for a single favourite or a whole series — measured to your books, printed on quality
           paper and shipped to your door.
         </p>
         <div className="mt-10 flex flex-wrap items-center gap-4">
-          <Link href="/sign-in" className="rounded-full bg-ink px-6 py-3 text-paper hover:bg-ink/85">
+          <Link href="/sign-in" className="bg-brass px-6 py-3 text-night hover:bg-brass/85">
             Create an account
           </Link>
-          <span className="text-sm text-ink-soft">The designer is coming soon.</span>
+          <span className="text-sm text-ash">The designer is coming soon.</span>
         </div>
       </section>
 
@@ -36,15 +36,15 @@ function BookRow() {
     { width: 42, height: 300 },
   ];
   return (
-    <div aria-hidden className="flex items-end gap-[3px] rounded-2xl bg-paper-deep p-10 shadow-inner">
+    <div aria-hidden className="flex items-end gap-[3px] border border-line bg-coal p-10">
       {spines.map((spine, index) => (
         <div
           key={index}
-          className="rounded-[3px] shadow-md"
+          className="shadow-lg shadow-black/60"
           style={{
             width: spine.width,
             height: spine.height,
-            background: "linear-gradient(160deg, #2f5d50 0%, #3f7a68 40%, #a8834f 75%, #1d1b18 100%)",
+            background: "linear-gradient(165deg, #12211c 0%, #24443a 35%, #8a6a3c 70%, #c49b5c 82%, #0e0d0c 100%)",
             backgroundSize: "260px 300px",
             backgroundPosition: `-${spines.slice(0, index).reduce((sum, s) => sum + s.width + 3, 0)}px 0`,
           }}

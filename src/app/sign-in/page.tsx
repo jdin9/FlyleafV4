@@ -8,7 +8,7 @@ export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
   return (
     <main className="mx-auto w-full max-w-md flex-1 px-6 py-20">
       <h1 className="font-display text-4xl tracking-tight">Sign in</h1>
-      <p className="mt-3 text-ink-soft">
+      <p className="mt-3 text-ash">
         We use a verified account for every order so we can keep you updated from proof to delivery.
       </p>
       <Suspense fallback={null}>
@@ -26,7 +26,7 @@ async function SignInBody({ searchParams }: Pick<PageProps<"/sign-in">, "searchP
   return (
     <>
       {error ? (
-        <p className="mt-6 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">
+        <p className="mt-6 border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300">
           That sign-in link didn&rsquo;t work or has expired. Please request a new one.
         </p>
       ) : null}
@@ -34,7 +34,7 @@ async function SignInBody({ searchParams }: Pick<PageProps<"/sign-in">, "searchP
       {isSupabaseConfigured ? (
         <SignInForm />
       ) : (
-        <p className="mt-8 rounded-lg border border-line bg-paper-deep px-4 py-3 text-sm text-ink-soft">
+        <p className="mt-8 border border-line bg-coal px-4 py-3 text-sm text-ash">
           Sign-in isn&rsquo;t connected yet. Add the Supabase settings in Vercel to turn it on.
         </p>
       )}

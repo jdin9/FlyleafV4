@@ -31,9 +31,9 @@ export function SignInForm() {
 
   if (status === "sent") {
     return (
-      <div className="mt-8 rounded-xl border border-fold/30 bg-fold/5 p-5">
+      <div className="mt-8 border border-fold/30 bg-fold/5 p-5">
         <p className="font-medium">Check your inbox</p>
-        <p className="mt-1 text-sm text-ink-soft">
+        <p className="mt-1 text-sm text-ash">
           We sent a sign-in link to <strong>{email}</strong>. Open it on this device to continue.
         </p>
       </div>
@@ -51,30 +51,30 @@ export function SignInForm() {
             autoComplete="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="rounded-lg border border-line bg-white px-4 py-3 text-base font-normal outline-none focus:border-fold"
+            className="border border-line bg-coal px-4 py-3 text-base font-normal outline-none focus:border-fold"
             placeholder="you@example.com"
           />
         </label>
         <button
           type="submit"
           disabled={status === "sending"}
-          className="rounded-full bg-ink px-6 py-3 text-paper hover:bg-ink/85 disabled:opacity-60"
+          className="bg-brass px-6 py-3 text-night hover:bg-brass/85 disabled:opacity-60"
         >
           {status === "sending" ? "Sending…" : "Email me a sign-in link"}
         </button>
         {status === "error" ? (
-          <p className="text-sm text-red-700">Something went wrong sending the link. Please try again.</p>
+          <p className="text-sm text-red-400">Something went wrong sending the link. Please try again.</p>
         ) : null}
       </form>
 
-      <div className="flex items-center gap-3 text-xs uppercase tracking-[0.2em] text-ink-soft">
+      <div className="flex items-center gap-3 text-xs uppercase tracking-[0.2em] text-ash">
         <span className="h-px flex-1 bg-line" /> or <span className="h-px flex-1 bg-line" />
       </div>
 
       <button
         type="button"
         onClick={signInWithGoogle}
-        className="rounded-full border border-ink/20 bg-white px-6 py-3 hover:border-ink/50"
+        className="border border-bone/25 bg-coal px-6 py-3 hover:border-bone/60"
       >
         Continue with Google
       </button>

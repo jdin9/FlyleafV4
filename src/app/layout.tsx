@@ -20,7 +20,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <SiteHeader />
         </Suspense>
         <div className="flex flex-1 flex-col">{children}</div>
-        <footer className="border-t border-line px-6 py-8 text-center text-sm text-ink-soft">
+        <footer className="border-t border-line px-6 py-8 text-center text-sm text-ash">
           © Flyleaf · Custom book covers, printed in Canada
         </footer>
       </body>

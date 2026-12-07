@@ -1,24 +1,26 @@
 @import "tailwindcss";
 
 /*
- * Flyleaf palette: warm paper, deep ink, a fold-line green and a brass accent.
- * Use these through Tailwind classes such as bg-paper, text-ink, text-fold, border-line.
+ * Flyleaf palette: a dark, moody library.
+ * night = page background · coal = raised panels and inputs · bone = main text · ash = secondary text
+ * line = borders · fold = fold-line green accent · brass = primary buttons and highlights
+ * Use through Tailwind classes such as bg-night, bg-coal, text-bone, text-ash, border-line, bg-brass.
  */
 :root {
-  --paper: #f7f3ec;
-  --paper-deep: #efe8dc;
-  --ink: #1d1b18;
-  --ink-soft: #5b554c;
-  --line: #ddd4c5;
-  --fold: #2f5d50;
-  --brass: #a8834f;
+  --night: #0e0d0c;
+  --coal: #191715;
+  --bone: #ebe4d8;
+  --ash: #9c9488;
+  --line: #2e2a26;
+  --fold: #5c9a84;
+  --brass: #c49b5c;
 }
 
 @theme inline {
-  --color-paper: var(--paper);
-  --color-paper-deep: var(--paper-deep);
-  --color-ink: var(--ink);
-  --color-ink-soft: var(--ink-soft);
+  --color-night: var(--night);
+  --color-coal: var(--coal);
+  --color-bone: var(--bone);
+  --color-ash: var(--ash);
   --color-line: var(--line);
   --color-fold: var(--fold);
   --color-brass: var(--brass);
@@ -26,7 +28,11 @@
   --font-display: var(--font-fraunces);
 }
 
+html {
+  color-scheme: dark;
+}
+
 body {
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--night);
+  color: var(--bone);
 }
