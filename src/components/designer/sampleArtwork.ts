@@ -2,6 +2,8 @@
  * Built-in sample artwork so the designer is usable before anything is uploaded.
  * It's for trying things out only: print-quality checks are skipped for it.
  */
+import type { Artwork } from "./types";
+
 const WIDTH = 4800;
 const HEIGHT = 2400;
 
@@ -26,8 +28,11 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${
   <path d="M0 2200 L900 2050 L1800 2200 L2700 2080 L3600 2220 L4800 2100 L4800 2400 L0 2400 Z" fill="#12050a"/>
 </svg>`;
 
-export const SAMPLE_ARTWORK = {
-  url: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`,
+const SAMPLE_URL = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+
+export const SAMPLE_ARTWORK: Artwork = {
+  url: SAMPLE_URL,
+  previewUrl: SAMPLE_URL,
   widthPx: WIDTH,
   heightPx: HEIGHT,
   name: "Sample artwork",

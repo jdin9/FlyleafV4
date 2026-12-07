@@ -5,24 +5,67 @@
  * functions take a `measure` callback that returns the text block's size at a font size, and
  * these rules stay testable without a browser.
  */
-import type { PlacedSpine, Stack } from "./stack";
+import { pointToView, rectHeight, rectWidth, titleBand, toView, type Orientation, type PlacedSpine, type Stack } from "./stack";
 
 export const LARGE_TITLE_MAX_CHARS = 500;
 
 export type SpineTextMode = "none" | "custom" | "title" | "number" | "roman";
 
+/**
+ * Which way small spine text runs on the book itself: "down" reads from the top of the book to the
+ * bottom (the usual English spine, and level when the books are stacked), "up" the other way, and
+ * "across" sits upright on a standing book, running across the spine.
+ */
+export type SpineTextDirection = "down" | "up" | "across";
+
 export type Box = { widthMm: number; heightMm: number };
 
 export type TextFit = { fits: true } | { fits: false; reason: string };
 
-/** The large title runs across all the spines and must stay within the shortest book's height. */
+/**
+ * The large title always reads level on screen, standing or stacked. It must stay inside the band
+ * every spine shares, so this is that band's size as the customer sees it.
+ */
 export function largeTitleBox(stack: Stack): Box {
-  return { widthMm: stack.rowWidthMm, heightMm: stack.shortestMm };
+  const band = toView(titleBand(stack), stack.arrangement.orientation);
+  return { widthMm: rectWidth(band), heightMm: rectHeight(band) };
 }
 
-/** Text on one spine fits that spine's width and stays within the shortest book's height. */
-export function spineTextBox(spine: PlacedSpine, stack: Stack): Box {
-  return { widthMm: spine.spineMm, heightMm: stack.shortestMm };
+/**
+ * Where the centre of the large title goes, in view coordinates. `positionPct` slides it along the
+ * books' length: 0 = towards the bottom of the books, 100 = towards the top (left when stacked).
+ */
+export function titleCenter(stack: Stack, block: Box, positionPct: number): { xMm: number; yMm: number } {
+  const band = titleBand(stack);
+  const stacked = stack.arrangement.orientation === "stacked";
+  // Room along the books' length, in book coordinates: the block's height standing, its width stacked.
+  const along = stacked ? block.widthMm : block.heightMm;
+  const low = band.bottom + along / 2;
+  const high = band.top - along / 2;
+  const yMm = high < low ? (band.bottom + band.top) / 2 : low + ((high - low) * positionPct) / 100;
+  return pointToView({ xMm: (band.left + band.right) / 2, yMm }, stack.arrangement.orientation);
+}
+
+/**
+ * The space for text on one spine, in book coordinates: the spine's width, and the shortest book's
+ * height less an inset at each end.
+ */
+export function spineTextBox(spine: PlacedSpine, stack: Stack, insetMm = 0): Box {
+  return { widthMm: spine.spineMm, heightMm: stack.shortestMm - 2 * insetMm };
+}
+
+/** Turns a measured line (its length and its thickness) into the space it takes up on the spine. */
+export function spineLineBox(line: { lengthMm: number; thicknessMm: number }, direction: SpineTextDirection): Box {
+  return direction === "across"
+    ? { widthMm: line.lengthMm, heightMm: line.thicknessMm }
+    : { widthMm: line.thicknessMm, heightMm: line.lengthMm };
+}
+
+/** Rotation in degrees (clockwise, as on screen) for spine text, given how the books are shown. */
+export function spineTextAngle(orientation: Orientation, direction: SpineTextDirection): number {
+  const book = orientation === "stacked" ? -90 : 0;
+  const text = direction === "down" ? 90 : direction === "up" ? -90 : 0;
+  return book + text;
 }
 
 export function checkLargeTitleLength(text: string): TextFit {

@@ -2,12 +2,12 @@
  * Placing a continuous artwork over the books: zoom, pan, recenter and print resolution (SPEC §5.3, §5.4).
  *
  * A placement is stored physically: how many millimetres one image pixel covers, and where the
- * image's centre sits in shelf coordinates (see stack.ts). That way adding or resizing books never
+ * image's centre sits in view coordinates (see stack.ts). That way adding or resizing books never
  * moves the picture by itself; `normalizePlacement` only nudges it as little as needed to keep the
  * required area covered.
  */
 import type { LayoutSettings } from "./settings";
-import { artworkArea, computeStack, rectHeight, rectWidth, type Product, type Rect } from "./stack";
+import { DEFAULT_ARRANGEMENT, computeStack, rectHeight, rectWidth, viewArea, type Arrangement, type Product, type Rect } from "./stack";
 import type { Book } from "./books";
 
 export type ImageSize = { widthPx: number; heightPx: number };
@@ -145,8 +145,14 @@ export function isLowResolution(placement: Placement, settings: LayoutSettings):
 }
 
 /** Best resolution the image can print at for a product, i.e. at the smallest zoom that covers everything. */
-export function bestDpiFor(image: ImageSize, books: Book[], product: Product, settings: LayoutSettings): number {
-  const area = artworkArea(computeStack(books, settings), product, settings);
+export function bestDpiFor(
+  image: ImageSize,
+  books: Book[],
+  product: Product,
+  settings: LayoutSettings,
+  arrangement: Arrangement = DEFAULT_ARRANGEMENT,
+): number {
+  const area = viewArea(computeStack(books, settings, arrangement), product, settings);
   return MM_PER_INCH / minMmPerPx(image, area);
 }
 
@@ -154,16 +160,21 @@ export function bestDpiFor(image: ImageSize, books: Book[], product: Product, se
  * SPEC §5.4: if the image is too small to cover full covers sharply, but would be fine as spine
  * wraps, the designer offers to switch to Spine wrap.
  */
-export function shouldSuggestSpineWrap(image: ImageSize, books: Book[], settings: LayoutSettings): boolean {
+export function shouldSuggestSpineWrap(
+  image: ImageSize,
+  books: Book[],
+  settings: LayoutSettings,
+  arrangement: Arrangement = DEFAULT_ARRANGEMENT,
+): boolean {
   return (
-    bestDpiFor(image, books, "fullCover", settings) < settings.minDpi &&
-    bestDpiFor(image, books, "spineWrap", settings) >= settings.minDpi
+    bestDpiFor(image, books, "fullCover", settings, arrangement) < settings.minDpi &&
+    bestDpiFor(image, books, "spineWrap", settings, arrangement) >= settings.minDpi
   );
 }
 
 /**
  * The part of the image (in pixels, measured from the image's top-left corner) that lands inside
- * a shelf region. Used to cut each book's cover out of the shared artwork for printing.
+ * a region given in view coordinates (`toView`). Used to cut each book's cover out of the shared artwork for printing.
  */
 export function pixelCrop(placement: Placement, image: ImageSize, region: Rect) {
   const rect = imageRect(placement, image);

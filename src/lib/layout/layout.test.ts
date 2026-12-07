@@ -26,8 +26,13 @@ import {
   recenterPlacement,
   shouldSuggestSpineWrap,
   spineLabel,
+  spineLineBox,
+  spineTextAngle,
   spineTextBox,
+  titleCenter,
   toMm,
+  toView,
+  viewArea,
   toRoman,
   validateBooks,
   zoomPlacement,
@@ -49,13 +54,11 @@ const covers = (outer: Rect, inner: Rect) =>
 
 describe("units", () => {
   it("converts to millimetres", () => {
-    expect(toMm(23.5, "cm")).toBe(235);
     expect(toMm(1, "in")).toBe(25.4);
     expect(toMm(42, "mm")).toBe(42);
   });
 
   it("formats in the customer's unit", () => {
-    expect(formatLength(235, "cm")).toBe("23.5 cm");
     expect(formatLength(254, "in")).toBe("10 in");
     expect(formatLength(42.5, "mm")).toBe("42.5 mm");
   });
@@ -108,6 +111,58 @@ describe("stack layout (stakeholder sample)", () => {
     const mixed = computeStack([{ heightMm: 200, spineMm: 30, coverMm: 130 }, ...sampleBooks], settings);
     expect(mixed.tallestMm).toBe(235);
     expect(mixed.shortestMm).toBe(200);
+  });
+});
+
+describe("stacked view (books lying in a pile)", () => {
+  const mixedBooks: Book[] = [
+    { heightMm: 235, spineMm: 40, coverMm: 150 },
+    { heightMm: 200, spineMm: 30, coverMm: 130 },
+  ];
+  const stacked = (align: "left" | "center" | "right") =>
+    computeStack(mixedBooks, settings, { orientation: "stacked", align });
+
+  it("ignores the alignment when standing: every book is on the shelf", () => {
+    const stack = computeStack(mixedBooks, settings, { orientation: "standing", align: "left" });
+    expect(stack.spines.map((spine) => spine.bottomMm)).toEqual([0, 0]);
+  });
+
+  it("lines the pile up by the books' bottoms, centres or tops", () => {
+    expect(stacked("right").spines.map((spine) => spine.bottomMm)).toEqual([0, 0]);
+    expect(stacked("center").spines.map((spine) => spine.bottomMm)).toEqual([0, 17.5]);
+    expect(stacked("left").spines.map((spine) => spine.bottomMm)).toEqual([0, 35]);
+  });
+
+  it("turns the area a quarter turn: book tops to the left, book 1 at the bottom", () => {
+    const area = artworkArea(stacked("left"), "spineWrap", settings);
+    expect(area).toEqual({ left: -20, right: 92, bottom: 0, top: 237 });
+    expect(viewArea(stacked("left"), "spineWrap", settings)).toEqual({ left: -237, right: -0, bottom: -20, top: 92 });
+  });
+
+  it("needs different zoom stacked, because the picture's shape is turned", () => {
+    const wide: ImageSize = { widthPx: 4000, heightPx: 1000 };
+    expect(bestDpiFor(wide, sampleBooks, "spineWrap", settings, { orientation: "stacked", align: "right" })).toBeGreaterThan(
+      bestDpiFor(wide, sampleBooks, "spineWrap", settings),
+    );
+  });
+
+  it("keeps the title inside the band every book shares", () => {
+    // Left-aligned: tops line up at 235, the short book starts at 35, so the shared band is 35..235.
+    expect(largeTitleBox(stacked("left"))).toEqual({ widthMm: 200, heightMm: 72 });
+    const top = titleCenter(stacked("left"), { widthMm: 50, heightMm: 10 }, 100);
+    expect(top).toEqual({ xMm: -210, yMm: 36 });
+    const bottom = titleCenter(stacked("left"), { widthMm: 50, heightMm: 10 }, 0);
+    expect(bottom.xMm).toBe(-60);
+  });
+
+  it("slides the title up and down when standing", () => {
+    const standing = computeStack(sampleBooks, settings);
+    expect(titleCenter(standing, { widthMm: 50, heightMm: 10 }, 0)).toEqual({ xMm: 79.25, yMm: 5 });
+    expect(titleCenter(standing, { widthMm: 50, heightMm: 10 }, 100)).toEqual({ xMm: 79.25, yMm: 230 });
+  });
+
+  it("converts rectangles to the stacked view", () => {
+    expect(toView({ left: 0, right: 40, bottom: 0, top: 235 }, "stacked")).toEqual({ left: -235, right: -0, bottom: 0, top: 40 });
   });
 });
 
@@ -189,6 +244,18 @@ describe("text", () => {
   it("sizes text boxes from the row and the shortest book", () => {
     expect(largeTitleBox(stack)).toEqual({ widthMm: 158.5, heightMm: 235 });
     expect(spineTextBox(stack.spines[3], stack)).toEqual({ widthMm: 22.5, heightMm: 235 });
+    expect(spineTextBox(stack.spines[3], stack, 12)).toEqual({ widthMm: 22.5, heightMm: 211 });
+  });
+
+  it("turns spine text to the chosen direction", () => {
+    const line = { lengthMm: 40, thicknessMm: 8 };
+    expect(spineLineBox(line, "down")).toEqual({ widthMm: 8, heightMm: 40 });
+    expect(spineLineBox(line, "across")).toEqual({ widthMm: 40, heightMm: 8 });
+    expect(spineTextAngle("standing", "down")).toBe(90);
+    expect(spineTextAngle("standing", "across")).toBe(0);
+    // Top-to-bottom spine text reads level, left to right, when the books are stacked.
+    expect(spineTextAngle("stacked", "down")).toBe(0);
+    expect(spineTextAngle("stacked", "up")).toBe(-180);
   });
 
   it("explains instead of trimming when text doesn't fit", () => {

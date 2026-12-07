@@ -2,7 +2,7 @@
  * Measures text in millimetres using the browser's real font metrics, so the layout engine's
  * fit rules (src/lib/layout/text.ts) can be checked on screen.
  */
-import type { Box } from "@/lib/layout";
+import { spineLineBox, type Box, type SpineTextDirection } from "@/lib/layout";
 import type { CoverFont } from "./fonts";
 
 export const LINE_HEIGHT = 1.2;
@@ -32,12 +32,9 @@ export function measureBlockMm(text: string, font: CoverFont, sizeMm: number): B
   };
 }
 
-/**
- * Size of a single line written along a spine (turned sideways): its thickness runs across the
- * spine and its length runs up the spine.
- */
-export function measureSpineLineMm(text: string, font: CoverFont, sizeMm: number): Box {
-  return { widthMm: sizeMm * LINE_HEIGHT, heightMm: measureLineMm(text, font, sizeMm) };
+/** Space a single line of spine text takes up on the spine, in book coordinates, for its direction. */
+export function measureSpineLineMm(text: string, font: CoverFont, sizeMm: number, direction: SpineTextDirection): Box {
+  return spineLineBox({ lengthMm: measureLineMm(text, font, sizeMm), thicknessMm: sizeMm * LINE_HEIGHT }, direction);
 }
 
 export const MM_PER_POINT = 25.4 / 72;

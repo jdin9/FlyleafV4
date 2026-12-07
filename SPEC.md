@@ -110,10 +110,12 @@ Customers can **upload their own artwork** (JPG or PNG). An upload is treated as
 ### 5.1 Entering books
 
 - Each book has: **ISBN** (optional, 13 digits), **height**, **spine width** and **cover width**.
-- **Units:** a toggle for **mm / cm / in**. Everything is stored in mm internally.
+- **Units:** a toggle for **mm / in** (no cm). Everything is stored in mm internally.
   - mm is the default and is labelled "recommended".
   - **To use inches, the customer must tick a box:** *"I understand inches are not a precise unit for book covers. Small rounding errors can make my covers fit badly, and I accept that risk."* The tick is saved as an agreement (§2.1).
-- Books can be **added, removed and reordered** (drag). At least one book is always kept.
+- Books can be **added, removed and reordered**. At least one book is always kept.
+- **Collapse all / Expand all:** each book can shrink to one row (book number, its sizes, any spine text) with a **+** to open it again, so long sets are easy to scroll.
+- When the spine text is "my own text for each book", the text box for each spine sits in that book's card.
 - **There's no fixed maximum number of books.** For continuous designs the practical limit is artwork quality, because more books stretch the image further (see §5.4).
 - **Help with measuring:**
   - a visual diagram next to the inputs showing where height, spine and cover width are measured
@@ -141,6 +143,7 @@ Customers can **upload their own artwork** (JPG or PNG). An upload is treated as
   - lined up with the bottom of the books
   - at least **2 cm past both outer spines** for spine wraps, or past the outer cover edges for full covers
 - When books are added, the artwork **quietly zooms out** just enough to keep covering the required area.
+- **How the books are shown:** **Standing on a shelf** (side by side) or **Stacked in a pile** (lying flat, spines facing out, book 1 at the bottom, each book's top to the left). A stacked pile can be lined up **left, centre or right** (by the books' tops, centres or bottoms). The artwork is placed on whichever view the customer chose, so the choice changes what prints on each book.
 - **Gap between spines:** an **admin setting** (default **2 mm**). It's always drawn in the preview. Customers can't change it.
 
 ### 5.4 Artwork quality and size checks
@@ -162,6 +165,9 @@ All text styles share one **font list** (about 10 curated, print-tested fonts) a
 | **Auto book titles** | From the ISBN lookup, one per spine |
 | **Numbers / Roman numerals** | 1, 2, 3… or I, II, III… on each spine |
 
+- The **large title always reads level** on screen, standing or stacked. When stacked it must fit within the band every book shares (the shortest book's length).
+- **Small spine text direction:** *reads top to bottom* (the usual English spine; level when stacked), *reads bottom to top*, or *across the spine* (upright on a standing book).
+- On the design screen the text controls sit in a **bar across the top**, above the artwork and books steps.
 - Spine text automatically fits each spine's width and stays within the shortest book's height.
 - If text won't fit, **block the change and explain why**. Text is never cut off silently.
 - The admin's toggles for each design decide which of these options appear.
@@ -170,7 +176,7 @@ All text styles share one **font list** (about 10 curated, print-tested fonts) a
 
 1. **Flat editing view:** all spines side by side, with see-through outlines, the gaps, green fold lines and the **SAMPLE** watermark. Artwork that won't print is shown lightly greyed out.
 2. **Shelf mockup:** a realistic "on the shelf" picture of the finished set.
-3. **Print sheet preview:** each sheet exactly as it will print, watermarked **SAMPLE**. This is the proof the customer approves at checkout.
+3. **Print sheet preview:** each sheet exactly as it will print, watermarked **SAMPLE**, shown below the designer: back cover, spine and front cover, the edge colour, fold marks and the order label. Text only prints on a book's own spine, never on its covers. This is the proof the customer approves at checkout.
 
 ### 5.7 Saving
 
@@ -270,7 +276,7 @@ Customers can reply to any email, and replies reach the owner.
 
 - **All layout math lives in one place:** a pure TypeScript module (`src/lib/layout/`) with unit tests. This covers spine positions, gaps, clearances, minimum zoom, DPI, text fit, paper choice and price.
   - The designer, the previews and the print files all call it. Screens never calculate layout themselves.
-- Everything is stored in **mm**. Converting to cm or inches only happens on screen.
+- Everything is stored in **mm**. Converting to inches only happens on screen.
 - No secrets in the code or chat. Keys go into the Vercel and Supabase settings screens.
 - Each milestone is tested privately before anything public changes.
 

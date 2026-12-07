@@ -18,16 +18,17 @@ The full product rules are in [SPEC.md](./SPEC.md).
 - **Done when:** all the tests pass. Nothing visible yet.
 
 ### M2: Designer core ✅
-- Book inputs with the mm/cm/in toggle, the **required inches risk checkbox**, and inline validation.
+- Book inputs with the mm/in toggle, the **required inches risk checkbox**, and inline validation.
 - Artwork upload; drag and pinch to place it, clamped to the safe area; Recenter.
 - Product choice (full cover / spine wrap), the fill colour, and the "image too small → switch to spine wrap" offer.
 - DPI warning with the "I understand" checkbox.
 - Text: large title (up to 500 characters), per-spine text, numbers and Roman numerals, ~10 fonts, one colour.
 - Flat preview with green fold lines, gaps and the SAMPLE watermark.
+- Revisions: mm/in only, collapsible books, upload spinner, text bar across the top, two script fonts, standing or stacked view with alignment, spine text direction, and a print preview of every sheet.
 
 ### M3: Print sheets
 - Admin settings for paper sizes and prices, gap and clearances.
-- Print sheet preview, using the same drawing code as the print file.
+- Print sheet preview (a first version is in the designer), using the same drawing code as the print file.
 - Watermarked proof and clean production file, both generated on the server.
 - **Done when:** a test print fits a real book.
 

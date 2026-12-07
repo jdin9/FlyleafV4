@@ -8,7 +8,10 @@ export type DesignerBook = Book & {
 };
 
 export type Artwork = {
+  /** The original file, kept full size for printing. */
   url: string;
+  /** A lighter copy for the screen (at most a few thousand pixels), so dragging stays smooth. */
+  previewUrl: string;
   widthPx: number;
   heightPx: number;
   name: string;
@@ -19,6 +22,9 @@ export type Artwork = {
 export type TitleSettings = {
   text: string;
   sizeMm: number;
-  /** 0 = as low as possible, 100 = as high as possible, within the shortest book. */
+  /** 0 = towards the bottom of the books, 100 = towards the top (left when stacked). */
   positionPct: number;
 };
+
+/** A title ready to draw: its lines, size, and centre in view coordinates. */
+export type TitleBlock = { lines: string[]; sizeMm: number; center: { xMm: number; yMm: number } };

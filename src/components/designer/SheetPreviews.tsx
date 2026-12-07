@@ -1,0 +1,142 @@
+"use client";
+
+import { useId } from "react";
+import {
+  DEFAULT_PAPER_SIZES,
+  choosePaper,
+  flatCoverSize,
+  layoutSheet,
+  printedRegion,
+  spineRect,
+  toView,
+  type LayoutSettings,
+  type PlacedSpine,
+  type Product,
+  type SheetLayout,
+} from "@/lib/layout";
+import { SceneArtwork, SceneText, type SceneProps } from "./Scene";
+
+type Props = SceneProps & {
+  product: Product;
+  settings: LayoutSettings;
+  fillColor: string;
+};
+
+/**
+ * A preview of the print sheet for every book (SPEC §6): back cover, spine and front cover cut from
+ * the shared artwork, the edge colour around them, fold marks and the order label. Drawn from the
+ * same scene as the editing preview.
+ */
+export function SheetPreviews(props: Props) {
+  const { stack, product, settings } = props;
+  return (
+    <section className="border border-line bg-coal/60 p-5">
+      <h2 className="font-display text-xl">Print preview</h2>
+      <p className="mt-1 text-sm text-ash">
+        One sheet per book, as it will be printed: back cover on the left, spine in the middle, front cover on the right.
+        Green marks show where to fold. The SAMPLE mark is removed once you order.
+      </p>
+      <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {stack.spines.map((spine) => {
+          const choice = choosePaper(flatCoverSize(spine, product, settings), DEFAULT_PAPER_SIZES, settings);
+          return (
+            <figure key={spine.index} className="flex flex-col gap-2">
+              <figcaption className="flex justify-between gap-2 text-sm">
+                <span>Book {spine.index + 1}</span>
+                <span className="text-ash">{choice ? choice.paper.name : "Too big for our paper"}</span>
+              </figcaption>
+              {choice ? (
+                <Sheet {...props} spine={spine} sheet={layoutSheet(spine, product, choice, settings)} />
+              ) : (
+                <p className="border border-line bg-night/40 p-4 text-sm text-ash">
+                  This cover is bigger than the largest paper we print on. Check the measurements, or choose spine wrap.
+                </p>
+              )}
+            </figure>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function Sheet(props: Props & { spine: PlacedSpine; sheet: SheetLayout }) {
+  const { spine, sheet, stack, product, settings } = props;
+  const id = useId().replace(/:/g, "");
+  const orientation = stack.arrangement.orientation;
+  const region = printedRegion(spine, product, settings);
+  const { cover } = sheet;
+
+  // Maps the scene (view coordinates, drawn with y down) onto this sheet so the cover sits upright.
+  const e = cover.x - region.left;
+  const f = cover.y + region.top;
+  const transform = orientation === "standing" ? `translate(${e} ${f})` : `matrix(0 1 -1 0 ${e} ${f})`;
+  // Text only appears on this book's own spine, never on its covers.
+  const textArea = toView(spineRect(spine), orientation);
+
+  const W = sheet.sheetWidthMm;
+  const H = sheet.sheetHeightMm;
+  const marks = { stroke: "#3ecf8e", strokeWidth: 0.6 };
+  const labelSize = 3.5;
+  const label = `Order #—— · Book ${spine.index + 1} of ${stack.spines.length}`;
+
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full border border-line bg-white" role="img" aria-label={`Print sheet for book ${spine.index + 1}`}>
+      <defs>
+        <clipPath id={`${id}-cover`}>
+          <rect x={cover.x} y={cover.y} width={cover.widthMm} height={cover.heightMm} />
+        </clipPath>
+        <clipPath id={`${id}-spine`} clipPathUnits="userSpaceOnUse">
+          <rect x={textArea.left} y={-textArea.top} width={textArea.right - textArea.left} height={textArea.top - textArea.bottom} />
+        </clipPath>
+      </defs>
+
+      <rect width={W} height={H} fill={product === "fullCover" ? props.fillColor : "#ffffff"} />
+
+      <g clipPath={`url(#${id}-cover)`}>
+        <g transform={transform}>
+          <SceneArtwork artwork={props.artwork} placement={props.placement} />
+          <g clipPath={`url(#${id}-spine)`}>
+            <SceneText {...props} />
+          </g>
+        </g>
+      </g>
+
+      {/* Fold marks in the margins: the cover edges and both sides of the spine. */}
+      {sheet.foldLinesX.map((x, index) => (
+        <g key={`x${index}`} {...marks}>
+          <line x1={x} x2={x} y1={0} y2={cover.y} />
+          <line x1={x} x2={x} y1={cover.y + cover.heightMm} y2={H} />
+        </g>
+      ))}
+      {sheet.foldLinesY.map((y, index) => (
+        <g key={`y${index}`} {...marks}>
+          <line x1={0} x2={cover.x} y1={y} y2={y} />
+          <line x1={cover.x + cover.widthMm} x2={W} y1={y} y2={y} />
+        </g>
+      ))}
+
+      {/* Order label, so books can't be mixed up when printing and packing. */}
+      <rect x={sheet.labelAnchor.x - 1} y={sheet.labelAnchor.y - 1} width={label.length * labelSize * 0.56 + 2} height={labelSize + 2} fill="#ffffff" />
+      <text x={sheet.labelAnchor.x} y={sheet.labelAnchor.y + labelSize * 0.8} fontSize={labelSize} fill="#2a1016" style={{ fontFamily: "var(--font-inter), sans-serif" }}>
+        {label}
+      </text>
+
+      <text
+        x={W / 2}
+        y={H / 2}
+        textAnchor="middle"
+        dominantBaseline="central"
+        fontSize={Math.min(W, H) * 0.2}
+        fontWeight={700}
+        letterSpacing="0.15em"
+        fill="#ffffff"
+        opacity={0.25}
+        transform={`rotate(-18 ${W / 2} ${H / 2})`}
+        style={{ fontFamily: "var(--font-inter), sans-serif" }}
+      >
+        SAMPLE
+      </text>
+    </svg>
+  );
+}
