@@ -1,19 +1,19 @@
 @import "tailwindcss";
 
 /*
- * Flyleaf palette: a dark, moody library.
+ * Flyleaf Frames palette: deep maroon, like an old leather-bound library.
  * night = page background · coal = raised panels and inputs · bone = main text · ash = secondary text
  * line = borders · fold = fold-line green accent · brass = primary buttons and highlights
  * Use through Tailwind classes such as bg-night, bg-coal, text-bone, text-ash, border-line, bg-brass.
  */
 :root {
-  --night: #0e0d0c;
-  --coal: #191715;
-  --bone: #ebe4d8;
-  --ash: #9c9488;
-  --line: #2e2a26;
-  --fold: #5c9a84;
-  --brass: #c49b5c;
+  --night: #2a0d14;
+  --coal: #3a1520;
+  --bone: #f3e8de;
+  --ash: #c9aea7;
+  --line: #5a2a35;
+  --fold: #8fbfa8;
+  --brass: #d6ad6b;
 }
 
 @theme inline {

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo } from "./Logo";
 import { getCurrentUser } from "@/lib/supabase/server";
 
 /** Top bar shown on every page: logo on the left, sign-in or account link on the right. */
@@ -8,9 +9,7 @@ export async function SiteHeader() {
   return (
     <header className="border-b border-line bg-night/80 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-        <Link href="/" className="font-display text-2xl tracking-tight">
-          Flyleaf Frames
-        </Link>
+        <Logo />
         <nav className="flex items-center gap-6 text-sm">
           {user ? (
             <Link href="/account" className="border border-bone/25 px-4 py-2 hover:border-bone/60">
@@ -32,9 +31,7 @@ export function SiteHeaderFallback() {
   return (
     <header className="border-b border-line bg-night/80">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-        <Link href="/" className="font-display text-2xl tracking-tight">
-          Flyleaf Frames
-        </Link>
+        <Logo />
         <span className="h-9 w-24" />
       </div>
     </header>

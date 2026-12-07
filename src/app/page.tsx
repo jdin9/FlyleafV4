@@ -5,7 +5,7 @@ export default function Home() {
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col items-center gap-16 px-6 py-20 md:flex-row">
       <section className="flex-1">
-        <p className="text-sm font-medium uppercase tracking-[0.25em] text-fold">Custom book covers</p>
+        <p className="text-sm font-medium uppercase tracking-[0.25em] text-brass">Custom book covers</p>
         <h1 className="mt-5 font-display text-5xl leading-[1.05] tracking-tight md:text-6xl">
           Judge every book by its cover.
         </h1>
@@ -44,7 +44,7 @@ function BookRow() {
           style={{
             width: spine.width,
             height: spine.height,
-            background: "linear-gradient(165deg, #12211c 0%, #24443a 35%, #8a6a3c 70%, #c49b5c 82%, #0e0d0c 100%)",
+            background: "linear-gradient(165deg, #1a060b 0%, #5c1a28 35%, #8f3a3f 58%, #d6ad6b 80%, #1a060b 100%)",
             backgroundSize: "260px 300px",
             backgroundPosition: `-${spines.slice(0, index).reduce((sum, s) => sum + s.width + 3, 0)}px 0`,
           }}
