@@ -6,13 +6,13 @@ The full product rules are in [SPEC.md](./SPEC.md).
 
 ---
 
-### M0: Project setup
+### M0: Project setup ✅
 - Next.js + TypeScript + Tailwind app, deployed to Vercel (private preview).
 - Supabase project: database, logins (email magic link + Google, **email verification on**) and file storage.
 - Basic layout and a premium visual style: colours, type and logo.
 - **Owner steps:** create the Supabase and Vercel projects; paste the keys into Vercel's settings (never into chat).
 
-### M1: Layout engine (the maths)
+### M1: Layout engine (the maths) ✅
 - `src/lib/layout/`: spine positions, gap, clearances, minimum zoom, DPI check, text fit, choosing the smallest paper size, leftover colour fill, and the price formula.
 - Unit tests for each rule, including the v1 sample stack: four books, 235 mm tall, spines 42.5 / 40 / 47.5 / 22.5 mm.
 - **Done when:** all the tests pass. Nothing visible yet.
