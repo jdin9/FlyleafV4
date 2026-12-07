@@ -14,10 +14,12 @@ export default function Home() {
           paper and shipped to your door.
         </p>
         <div className="mt-10 flex flex-wrap items-center gap-4">
-          <Link href="/sign-in" className="bg-brass px-6 py-3 text-night hover:bg-brass/85">
+          <Link href="/designer" className="bg-brass px-6 py-3 text-night hover:bg-brass/85">
+            Start designing
+          </Link>
+          <Link href="/sign-in" className="border border-bone/25 px-6 py-3 hover:border-bone/60">
             Create an account
           </Link>
-          <span className="text-sm text-ash">The designer is coming soon.</span>
         </div>
       </section>
 

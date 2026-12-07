@@ -17,7 +17,7 @@ The full product rules are in [SPEC.md](./SPEC.md).
 - Unit tests for each rule, including the v1 sample stack: four books, 235 mm tall, spines 42.5 / 40 / 47.5 / 22.5 mm.
 - **Done when:** all the tests pass. Nothing visible yet.
 
-### M2: Designer core
+### M2: Designer core ✅
 - Book inputs with the mm/cm/in toggle, the **required inches risk checkbox**, and inline validation.
 - Artwork upload; drag and pinch to place it, clamped to the safe area; Recenter.
 - Product choice (full cover / spine wrap), the fill colour, and the "image too small → switch to spine wrap" offer.

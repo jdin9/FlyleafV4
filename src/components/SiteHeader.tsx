@@ -11,12 +11,15 @@ export async function SiteHeader() {
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
         <Logo />
         <nav className="flex items-center gap-6 text-sm">
+          <Link href="/designer" className="text-ash hover:text-bone">
+            Designer
+          </Link>
           {user ? (
-            <Link href="/account" className="border border-bone/25 px-4 py-2 hover:border-bone/60">
+            <Link href="/account" className="whitespace-nowrap border border-bone/25 px-4 py-2 hover:border-bone/60">
               My account
             </Link>
           ) : (
-            <Link href="/sign-in" className="bg-brass px-4 py-2 text-night hover:bg-brass/85">
+            <Link href="/sign-in" className="whitespace-nowrap bg-brass px-4 py-2 text-night hover:bg-brass/85">
               Sign in
             </Link>
           )}
