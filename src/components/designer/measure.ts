@@ -2,7 +2,7 @@
  * Measures text in millimetres using the browser's real font metrics, so the layout engine's
  * fit rules (src/lib/layout/text.ts) can be checked on screen.
  */
-import { SPINE_ACROSS_MAX_LINES, spineLineBox, wrapText, type Box, type SpineTextDirection } from "@/lib/layout";
+import { SPINE_MAX_LINES, wrapText, type Box, type SpineTextDirection } from "@/lib/layout";
 import type { CoverFont } from "./fonts";
 
 export const LINE_HEIGHT = 1.2;
@@ -45,27 +45,24 @@ export function measureTitleMm(text: string, font: CoverFont, sizeMm: number, ma
 }
 
 /**
- * Spine text and the space it takes up on the spine, in book coordinates. Along the spine it is one
- * line; across the spine it wraps onto up to three lines to fit the spine's width.
+ * Spine text and the space it takes up on the spine, in book coordinates. It wraps onto up to three
+ * lines: across the spine it wraps at the spine's width and the lines stack up the book; along the
+ * spine it wraps at the book's length and the lines sit side by side across the spine.
+ * `space` is the room available on the spine (width across it, height along it).
  */
 export function measureSpineTextMm(
   text: string,
   font: CoverFont,
   sizeMm: number,
   direction: SpineTextDirection,
-  spineWidthMm: number,
+  space: Box,
 ): MeasuredText {
-  const thicknessMm = sizeMm * LINE_HEIGHT;
-  if (direction !== "across") {
-    const single = text.replace(/\n/g, " ");
-    return { lines: [single], box: spineLineBox({ lengthMm: measureLineMm(single, font, sizeMm), thicknessMm }, direction) };
-  }
-  const lines = wrapText(text, spineWidthMm, (line) => measureLineMm(line, font, sizeMm), SPINE_ACROSS_MAX_LINES);
+  const across = direction === "across";
+  const lines = wrapText(text, across ? space.widthMm : space.heightMm, (line) => measureLineMm(line, font, sizeMm), SPINE_MAX_LINES);
   if (!lines) return { lines: null, box: TOO_WIDE };
-  return {
-    lines,
-    box: { widthMm: Math.max(...lines.map((line) => measureLineMm(line, font, sizeMm))), heightMm: lines.length * thicknessMm },
-  };
+  const longest = Math.max(...lines.map((line) => measureLineMm(line, font, sizeMm)));
+  const stackMm = lines.length * sizeMm * LINE_HEIGHT;
+  return { lines, box: across ? { widthMm: longest, heightMm: stackMm } : { widthMm: stackMm, heightMm: longest } };
 }
 
 export const MM_PER_POINT = 25.4 / 72;

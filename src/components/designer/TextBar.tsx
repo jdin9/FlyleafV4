@@ -34,6 +34,7 @@ type Props = {
   spineAlign: TextAlign;
   onSpineAlignChange: (align: TextAlign) => void;
   onTitleAlignChange: (align: TextAlign) => void;
+  onTitleRowAlignChange: (align: TextAlign) => void;
 };
 
 /**
@@ -111,7 +112,13 @@ export function TextBar(props: Props) {
             display={positionLabel(title.positionPct)}
             onChange={props.onTitlePositionChange}
           />
-          <AlignPicker label="Title lines line up" value={title.align} onChange={props.onTitleAlignChange} />
+          <AlignPicker label="Title text alignment" value={title.align} onChange={props.onTitleAlignChange} />
+          <AlignPicker
+            label={stacked ? "Title place on the pile" : "Title place on the books"}
+            value={title.rowAlign}
+            onChange={props.onTitleRowAlignChange}
+            names={stacked ? { left: "Bottom", center: "Middle", right: "Top" } : undefined}
+          />
           <Slider
             label="Spine text size"
             value={props.spineSizeMm}
@@ -133,12 +140,12 @@ export function TextBar(props: Props) {
             </select>
           </label>
           {props.spineDirection === "across" ? (
-            <AlignPicker label="Spine text lines line up" value={props.spineAlign} onChange={props.onSpineAlignChange} />
+            <AlignPicker label="Spine text alignment" value={props.spineAlign} onChange={props.onSpineAlignChange} />
           ) : null}
           <p className="text-[11px] text-ash sm:col-span-2 lg:col-span-3">
             Title: {title.text.length} / {LARGE_TITLE_MAX_CHARS} characters. Long titles wrap onto more lines on their own; press
             Enter to start a new line yourself.
-            {props.spineDirection === "across" ? " Spine text across the spine wraps onto up to 3 lines." : ""}
+            {" "}Spine text wraps onto up to 3 lines. On the printed sheets the title carries on 2 cm onto the front and back covers.
             {props.spineMode === "custom" ? " Type each book's spine text in its card under “Your books”." : ""}
           </p>
         </div>
@@ -261,12 +268,18 @@ function Slider({
   );
 }
 
-function AlignPicker({ label, value, onChange }: { label: string; value: TextAlign; onChange: (align: TextAlign) => void }) {
-  const options: { value: TextAlign; label: string }[] = [
-    { value: "left", label: "Left" },
-    { value: "center", label: "Centre" },
-    { value: "right", label: "Right" },
-  ];
+function AlignPicker({
+  label,
+  value,
+  onChange,
+  names = { left: "Left", center: "Centre", right: "Right" },
+}: {
+  label: string;
+  value: TextAlign;
+  onChange: (align: TextAlign) => void;
+  names?: Record<TextAlign, string>;
+}) {
+  const options = (["left", "center", "right"] as const).map((option) => ({ value: option, label: names[option] }));
   return (
     <div className="flex flex-col gap-1 text-xs text-ash">
       {label}

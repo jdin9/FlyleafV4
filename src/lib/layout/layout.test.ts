@@ -29,6 +29,7 @@ import {
   spineLineBox,
   spineTextAngle,
   spineTextBox,
+  textRegion,
   titleCenter,
   wrapText,
   toMm,
@@ -257,10 +258,19 @@ describe("text", () => {
     expect(wrapText("a b c", 1, width, 3)).toEqual(["a", "b", "c"]);
   });
 
-  it("pushes the title to either end of the row when aligned", () => {
+  it("places the title at either end of the row", () => {
     const shelf = computeStack(sampleBooks, settings);
     expect(titleCenter(shelf, { widthMm: 50, heightMm: 10 }, 0, "left").xMm).toBe(25);
     expect(titleCenter(shelf, { widthMm: 50, heightMm: 10 }, 0, "right").xMm).toBe(133.5);
+    // Stacked, the row runs up the pile: "left" is the bottom book.
+    const pile = computeStack(sampleBooks, settings, { orientation: "stacked", align: "right" });
+    expect(titleCenter(pile, { widthMm: 50, heightMm: 10 }, 0, "left").yMm).toBe(5);
+    expect(titleCenter(pile, { widthMm: 50, heightMm: 10 }, 0, "right").yMm).toBe(153.5);
+  });
+
+  it("lets text carry on 2 cm past the spine onto both covers", () => {
+    const shelf = computeStack(sampleBooks, settings);
+    expect(textRegion(shelf.spines[0], settings)).toEqual({ left: -20, right: 62.5, bottom: 0, top: 235 });
   });
 
   it("turns spine text to the chosen direction", () => {

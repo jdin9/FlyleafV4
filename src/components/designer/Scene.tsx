@@ -28,6 +28,15 @@ export type SceneProps = {
   spineAlign: TextAlign;
 };
 
+type SceneTextProps = SceneProps & {
+  /** Draw only this book's spine text (on its print sheet). */
+  onlySpine?: number;
+  /** Leave out the title (it's drawn separately on a print sheet). */
+  hideTitle?: boolean;
+  /** Leave out all spine text. */
+  hideSpines?: boolean;
+};
+
 const ANCHOR: Record<TextAlign, "start" | "middle" | "end"> = { left: "start", center: "middle", right: "end" };
 /** Keeps text written across a spine off the very edges of the spine. */
 export const SPINE_EDGE_MM = 1;
@@ -51,14 +60,14 @@ export function SceneArtwork({ artwork, placement }: Pick<SceneProps, "artwork" 
   );
 }
 
-export function SceneText(props: SceneProps) {
+export function SceneText(props: SceneTextProps) {
   const { stack, font, textColor, title } = props;
   const orientation = stack.arrangement.orientation;
   const textStyle = { fontFamily: font.family, fontWeight: font.weight };
 
   return (
     <g fill={textColor} style={textStyle}>
-      {title ? (
+      {title && !props.hideTitle ? (
         <text textAnchor={ANCHOR[title.align]} fontSize={title.sizeMm}>
           {title.lines.map((line, index) => {
             const offset = ((title.lines.length - 1) / 2 - index) * title.sizeMm * LINE_HEIGHT;
@@ -78,6 +87,7 @@ export function SceneText(props: SceneProps) {
       ) : null}
 
       {stack.spines.map((spine, index) => {
+        if (props.hideSpines || (props.onlySpine !== undefined && props.onlySpine !== spine.index)) return null;
         const lines = props.spineLines[index] ?? [];
         if (!lines.some((line) => line !== "")) return null;
         const direction = props.spineDirection;
@@ -86,20 +96,29 @@ export function SceneText(props: SceneProps) {
         const middle = (spine.leftMm + spine.rightMm) / 2;
 
         if (direction !== "across") {
-          // One line along the spine, ending (or starting) near the bottom of the book.
-          const anchor = pointToView({ xMm: middle, yMm: spine.bottomMm + SPINE_TEXT_INSET_MM }, orientation);
+          // Along the spine: each line ends (or starts) near the bottom of the book, and the lines sit
+          // side by side across the spine, the first line on the right when reading downward.
+          const sign = direction === "down" ? 1 : -1;
           return (
-            <text
-              key={spine.index}
-              x={anchor.xMm}
-              y={-anchor.yMm}
-              textAnchor={direction === "down" ? "end" : "start"}
-              dominantBaseline="central"
-              fontSize={props.spineSizeMm}
-              transform={`rotate(${angle} ${anchor.xMm} ${-anchor.yMm})`}
-            >
-              {lines[0]}
-            </text>
+            <g key={spine.index}>
+              {lines.map((line, lineIndex) => {
+                const x = middle + sign * ((lines.length - 1) / 2 - lineIndex) * lineMm;
+                const anchor = pointToView({ xMm: x, yMm: spine.bottomMm + SPINE_TEXT_INSET_MM }, orientation);
+                return (
+                  <text
+                    key={lineIndex}
+                    x={anchor.xMm}
+                    y={-anchor.yMm}
+                    textAnchor={direction === "down" ? "end" : "start"}
+                    dominantBaseline="central"
+                    fontSize={props.spineSizeMm}
+                    transform={`rotate(${angle} ${anchor.xMm} ${-anchor.yMm})`}
+                  >
+                    {line}
+                  </text>
+                );
+              })}
+            </g>
           );
         }
 

@@ -167,8 +167,9 @@ All text styles share one **font list** (about 10 curated, print-tested fonts) a
 
 - The **large title always reads level** on screen, standing or stacked. When stacked it must fit within the band every book shares (the shortest book's length).
 - **Small spine text direction:** *reads top to bottom* (the usual English spine; level when stacked), *reads bottom to top*, or *across the spine* (upright on a standing book).
-- **Wrapping:** the large title wraps onto as many lines as it needs to fit across the spines (the customer can also press Enter for a new line). Spine text written *across the spine* wraps onto **up to 3 lines**, so it can be made larger. Text along the spine stays on one line.
-- **Alignment:** title lines, and lines of spine text written across the spine, can line up **left, centre or right**. On a shelf, a left or right title also moves to that end of the row.
+- **Wrapping:** the large title wraps onto as many lines as it needs to fit across the spines (the customer can also press Enter for a new line). Spine text wraps onto **up to 3 lines** in any direction: across the spine it wraps at the spine's width (lines stack up the book); along the spine it wraps at the book's length (lines sit side by side across the spine).
+- **Alignment:** the title has two settings: **text alignment** (how its lines line up with each other: left, centre, right) and **place on the books** (left end, middle or right end of the row; bottom, middle or top of a pile). Lines of spine text written across the spine can also line up left, centre or right.
+- **Text past the spine:** on the print sheets, text that runs past a spine (like the title across the set) carries on **2 cm onto the back and front covers**, the same as a spine wrap, for both products. Each book's own spine text stays on its spine.
 - On the design screen the text controls sit in a **slim bar just above the preview**: font (a drop-down showing each font in its own typeface), colour, title, and spine text, with a **Text settings** drop-down for sizes, position, direction and alignment.
 - Spine text automatically fits each spine's width and stays within the shortest book's height.
 - If text won't fit, **block the change and explain why**. Text is never cut off silently.
@@ -178,7 +179,7 @@ All text styles share one **font list** (about 10 curated, print-tested fonts) a
 
 1. **Flat editing view:** all spines side by side, with see-through outlines, the gaps, green fold lines and the **SAMPLE** watermark. Artwork that won't print is shown lightly greyed out.
 2. **Shelf mockup:** a realistic "on the shelf" picture of the finished set.
-3. **Print sheet preview:** each sheet exactly as it will print, watermarked **SAMPLE**, shown below the designer: back cover, spine and front cover, fold marks and the order label. On full covers the picture runs right out to the paper's edges; the edge colour only fills paper the picture doesn't reach. Text only prints on a book's own spine, never on its covers. This is the proof the customer approves at checkout.
+3. **Print sheet preview:** each sheet exactly as it will print, watermarked **SAMPLE**, shown below the designer: back cover, spine and front cover, fold marks and the order label. On full covers the picture runs right out to the paper's edges; the edge colour only fills paper the picture doesn't reach. Text carries on 2 cm past the spine onto each cover and no further. This is the proof the customer approves at checkout.
 
 ### 5.7 Saving
 

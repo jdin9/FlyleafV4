@@ -7,7 +7,7 @@ import {
   flatCoverSize,
   layoutSheet,
   printedRegion,
-  spineRect,
+  textRegion,
   toView,
   type LayoutSettings,
   type PlacedSpine,
@@ -71,8 +71,8 @@ function Sheet(props: Props & { spine: PlacedSpine; sheet: SheetLayout }) {
   const e = cover.x - region.left;
   const f = cover.y + region.top;
   const transform = orientation === "standing" ? `translate(${e} ${f})` : `matrix(0 1 -1 0 ${e} ${f})`;
-  // Text only appears on this book's own spine, never on its covers.
-  const textArea = toView(spineRect(spine), orientation);
+  // The title carries on 2 cm past the spine onto both covers (either product); each book shows only its own spine text.
+  const textArea = toView(textRegion(spine, settings), orientation);
 
   const W = sheet.sheetWidthMm;
   const H = sheet.sheetHeightMm;
@@ -102,8 +102,9 @@ function Sheet(props: Props & { spine: PlacedSpine; sheet: SheetLayout }) {
       </g>
       <g transform={transform}>
         <g clipPath={`url(#${id}-spine)`}>
-          <SceneText {...props} />
+          <SceneText {...props} hideSpines />
         </g>
+        <SceneText {...props} hideTitle onlySpine={spine.index} />
       </g>
 
       {/* Fold marks in the margins: the cover edges and both sides of the spine. */}

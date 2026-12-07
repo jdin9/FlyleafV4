@@ -21,8 +21,8 @@ export type SpineTextDirection = "down" | "up" | "across";
 /** How lines of text line up with each other (and, for the title on a shelf, across the row). */
 export type TextAlign = "left" | "center" | "right";
 
-/** Spine text running across the spine can wrap onto at most this many lines. */
-export const SPINE_ACROSS_MAX_LINES = 3;
+/** Spine text can wrap onto at most this many lines, in any direction. */
+export const SPINE_MAX_LINES = 3;
 
 /**
  * Breaks text into lines no wider than `maxWidthMm`, at spaces, keeping any line breaks the
@@ -73,27 +73,27 @@ export function largeTitleBox(stack: Stack): Box {
 /**
  * Where the centre of the large title goes, in view coordinates. `positionPct` slides it along the
  * books' length: 0 = towards the bottom of the books, 100 = towards the top (left when stacked).
- * On a shelf, `align` also pushes the block to the left or right end of the row.
+ * `rowAlign` places it along the row of books: "left" is the first book's end of the row (the left
+ * end on a shelf, the bottom of a pile), "right" the last book's end.
  */
 export function titleCenter(
   stack: Stack,
   block: Box,
   positionPct: number,
-  align: TextAlign = "center",
+  rowAlign: TextAlign = "center",
 ): { xMm: number; yMm: number } {
   const band = titleBand(stack);
   const stacked = stack.arrangement.orientation === "stacked";
-  if (!stacked && align !== "center") {
-    const xMm = align === "left" ? band.left + block.widthMm / 2 : band.right - block.widthMm / 2;
-    const center = titleCenter(stack, block, positionPct, "center");
-    return { xMm, yMm: center.yMm };
-  }
+  // Room along the row, in book coordinates: the block's width standing, its height stacked.
+  const across = stacked ? block.heightMm : block.widthMm;
+  const xMm =
+    rowAlign === "left" ? band.left + across / 2 : rowAlign === "right" ? band.right - across / 2 : (band.left + band.right) / 2;
   // Room along the books' length, in book coordinates: the block's height standing, its width stacked.
   const along = stacked ? block.widthMm : block.heightMm;
   const low = band.bottom + along / 2;
   const high = band.top - along / 2;
   const yMm = high < low ? (band.bottom + band.top) / 2 : low + ((high - low) * positionPct) / 100;
-  return pointToView({ xMm: (band.left + band.right) / 2, yMm }, stack.arrangement.orientation);
+  return pointToView({ xMm, yMm }, stack.arrangement.orientation);
 }
 
 /**

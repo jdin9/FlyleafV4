@@ -24,6 +24,7 @@ import {
   zoomPlacement,
   type Arrangement,
   type Book,
+  type PlacedSpine,
   type Placement,
   type Product,
   type SpineTextDirection,
@@ -70,7 +71,7 @@ export function Designer() {
   const [spineWrapDismissed, setSpineWrapDismissed] = useState(false);
   const [fontKey, setFontKey] = useState("playfair");
   const [textColor, setTextColor] = useState("#f3e8de");
-  const [title, setTitle] = useState<TitleSettings>({ text: "", sizeMm: 12, positionPct: 55, align: "center" });
+  const [title, setTitle] = useState<TitleSettings>({ text: "", sizeMm: 12, positionPct: 55, align: "center", rowAlign: "center" });
   const [spineMode, setSpineMode] = useState<SpineTextMode>("roman");
   const [spineSizeMm, setSpineSizeMm] = useState(7);
   const [spineDirection, setSpineDirection] = useState<SpineTextDirection>("down");
@@ -124,6 +125,12 @@ export function Designer() {
     return checkTextFits(measureTitleMm(text, withFont, sizeMm, box.widthMm).box, box);
   };
 
+  /** Room for spine text on one spine, keeping it off the spine's edges. */
+  const spineSpace = (spine: PlacedSpine, withStack: Stack) => {
+    const box = spineTextBox(spine, withStack, SPINE_TEXT_INSET_MM);
+    return { widthMm: box.widthMm - 2 * SPINE_EDGE_MM, heightMm: box.heightMm };
+  };
+
   const spineFit = (
     labels: string[],
     sizeMm: number,
@@ -135,11 +142,11 @@ export function Designer() {
       const spine = withStack.spines[index];
       if (!label || !spine) continue;
       const box = spineTextBox(spine, withStack, SPINE_TEXT_INSET_MM);
-      const measured = measureSpineTextMm(label, withFont, sizeMm, direction, spine.spineMm - 2 * SPINE_EDGE_MM);
-      if (!measured.lines && direction === "across") {
+      const measured = measureSpineTextMm(label, withFont, sizeMm, direction, spineSpace(spine, withStack));
+      if (!measured.lines) {
         return {
           fits: false,
-          reason: `Book ${index + 1}: across the spine, text can wrap onto up to 3 lines. Try a smaller size or shorter text.`,
+          reason: `Book ${index + 1}: spine text can wrap onto up to 3 lines, and each word must fit. Try a smaller size or shorter text.`,
         };
       }
       const fit = checkTextFits(measured.box, box);
@@ -162,7 +169,7 @@ export function Designer() {
     titleBlock = {
       lines,
       sizeMm: title.sizeMm,
-      center: titleCenter(stack, measured.lines ? measured.box : { widthMm: 0, heightMm: 0 }, title.positionPct, title.align),
+      center: titleCenter(stack, measured.lines ? measured.box : { widthMm: 0, heightMm: 0 }, title.positionPct, title.rowAlign),
       widthMm: measured.lines ? measured.box.widthMm : 0,
       align: title.align,
     };
@@ -329,7 +336,7 @@ export function Designer() {
     title: titleBlock,
     spineLines: spineLabels.map(
       (label, index) =>
-        measureSpineTextMm(label, font, spineSizeMm, spineDirection, (stack.spines[index]?.spineMm ?? 0) - 2 * SPINE_EDGE_MM).lines ?? [label],
+        (stack.spines[index] && measureSpineTextMm(label, font, spineSizeMm, spineDirection, spineSpace(stack.spines[index], stack)).lines) || [label],
     ),
     spineAlign,
     spineSizeMm,
@@ -363,6 +370,7 @@ export function Designer() {
             spineAlign={spineAlign}
             onSpineAlignChange={setSpineAlign}
             onTitleAlignChange={(align) => setTitle((current) => ({ ...current, align }))}
+            onTitleRowAlignChange={(rowAlign) => setTitle((current) => ({ ...current, rowAlign }))}
           />
 
           <div className="flex flex-wrap items-stretch gap-2">

@@ -80,6 +80,20 @@ export function printedRegion(spine: PlacedSpine, product: Product, settings: La
   return { left: spine.leftMm - side, right: spine.rightMm + side, bottom: spine.bottomMm, top: spine.bottomMm + spine.heightMm };
 }
 
+/**
+ * Where text may print on one book's sheet, in book coordinates: the spine plus the spine-wrap
+ * allowance (2 cm) onto the back and front covers, for both products. Text running past the spine,
+ * like a title across the set, carries on this far and no further.
+ */
+export function textRegion(spine: PlacedSpine, settings: LayoutSettings): Rect {
+  return {
+    left: spine.leftMm - settings.spineWrapMm,
+    right: spine.rightMm + settings.spineWrapMm,
+    bottom: spine.bottomMm,
+    top: spine.bottomMm + spine.heightMm,
+  };
+}
+
 /** Just the spine itself, in book coordinates. */
 export function spineRect(spine: PlacedSpine): Rect {
   return { left: spine.leftMm, right: spine.rightMm, bottom: spine.bottomMm, top: spine.bottomMm + spine.heightMm };

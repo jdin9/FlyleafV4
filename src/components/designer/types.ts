@@ -24,7 +24,10 @@ export type TitleSettings = {
   sizeMm: number;
   /** 0 = towards the bottom of the books, 100 = towards the top (left when stacked). */
   positionPct: number;
+  /** How the title's lines line up with each other. */
   align: TextAlign;
+  /** Where the title sits along the row of books (first book's end, middle, last book's end). */
+  rowAlign: TextAlign;
 };
 
 /** A title ready to draw: its lines, size, and centre in view coordinates. */
