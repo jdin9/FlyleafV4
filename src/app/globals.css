@@ -7,11 +7,11 @@
  * Use through Tailwind classes such as bg-night, bg-coal, text-bone, text-ash, border-line, bg-brass.
  */
 :root {
-  --night: #2a0d14;
-  --coal: #3a1520;
+  --night: #3a1420;
+  --coal: #4b1c29;
   --bone: #f3e8de;
   --ash: #c9aea7;
-  --line: #5a2a35;
+  --line: #6b3743;
   --fold: #8fbfa8;
   --brass: #d6ad6b;
 }
