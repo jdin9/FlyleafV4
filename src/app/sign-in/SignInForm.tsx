@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { isGoogleSignInEnabled } from "@/lib/supabase/config";
 
 /**
  * Email magic-link and Google sign-in.
@@ -67,17 +68,21 @@ export function SignInForm() {
         ) : null}
       </form>
 
-      <div className="flex items-center gap-3 text-xs uppercase tracking-[0.2em] text-ash">
-        <span className="h-px flex-1 bg-line" /> or <span className="h-px flex-1 bg-line" />
-      </div>
+      {isGoogleSignInEnabled ? (
+        <>
+        <div className="flex items-center gap-3 text-xs uppercase tracking-[0.2em] text-ash">
+          <span className="h-px flex-1 bg-line" /> or <span className="h-px flex-1 bg-line" />
+        </div>
 
-      <button
-        type="button"
-        onClick={signInWithGoogle}
-        className="border border-bone/25 bg-coal px-6 py-3 hover:border-bone/60"
-      >
-        Continue with Google
-      </button>
+        <button
+          type="button"
+          onClick={signInWithGoogle}
+          className="border border-bone/25 bg-coal px-6 py-3 hover:border-bone/60"
+        >
+          Continue with Google
+        </button>
+        </>
+      ) : null}
     </div>
   );
 }
