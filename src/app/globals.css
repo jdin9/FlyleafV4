@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+/*
+ * Flyleaf palette: warm paper, deep ink, a fold-line green and a brass accent.
+ * Use these through Tailwind classes such as bg-paper, text-ink, text-fold, border-line.
+ */
+:root {
+  --paper: #f7f3ec;
+  --paper-deep: #efe8dc;
+  --ink: #1d1b18;
+  --ink-soft: #5b554c;
+  --line: #ddd4c5;
+  --fold: #2f5d50;
+  --brass: #a8834f;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-deep: var(--paper-deep);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-line: var(--line);
+  --color-fold: var(--fold);
+  --color-brass: var(--brass);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-fraunces);
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+}
