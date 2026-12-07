@@ -3,10 +3,10 @@ import type { ReactNode } from "react";
 /** A titled block of controls in the designer's side panel. */
 export function Section({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
   return (
-    <section className="border border-line bg-coal/60 p-5">
-      <h2 className="font-display text-xl">{title}</h2>
-      {description ? <p className="mt-1 text-sm text-ash">{description}</p> : null}
-      <div className="mt-4 flex flex-col gap-4">{children}</div>
+    <section className="border border-line bg-coal/60 p-4">
+      <h2 className="font-display text-lg">{title}</h2>
+      {description ? <p className="mt-1 text-xs text-ash">{description}</p> : null}
+      <div className="mt-3 flex flex-col gap-3">{children}</div>
     </section>
   );
 }
@@ -34,12 +34,12 @@ export function Segmented<T extends string>({
             role="radio"
             aria-checked={selected}
             onClick={() => onChange(option.value)}
-            className={`flex-1 px-3 py-2 text-sm transition ${
+            className={`flex-1 px-2 py-1.5 text-xs transition ${
               selected ? "bg-brass text-night" : "text-bone hover:bg-bone/5"
             }`}
           >
             {option.label}
-            {option.hint ? <span className="block text-[11px] opacity-75">{option.hint}</span> : null}
+            {option.hint ? <span className="block text-[10px] opacity-75">{option.hint}</span> : null}
           </button>
         );
       })}
@@ -57,7 +57,7 @@ const TONES: Record<Tone, string> = {
 };
 
 export function Notice({ tone = "info", children }: { tone?: Tone; children: ReactNode }) {
-  return <div className={`border px-3 py-2 text-sm ${TONES[tone]}`}>{children}</div>;
+  return <div className={`border px-3 py-2 text-xs ${TONES[tone]}`}>{children}</div>;
 }
 
 /** A labelled checkbox used for the customer agreements (inches, low resolution). */
@@ -71,7 +71,7 @@ export function Agreement({
   children: ReactNode;
 }) {
   return (
-    <label className="flex cursor-pointer items-start gap-3 text-sm">
+    <label className="flex cursor-pointer items-start gap-2 text-xs">
       <input
         type="checkbox"
         checked={checked}
@@ -84,7 +84,7 @@ export function Agreement({
 }
 
 export const inputClass =
-  "w-full border border-line bg-night/60 px-3 py-2 text-bone outline-none focus:border-brass disabled:opacity-50";
+  "w-full border border-line bg-night/60 px-2.5 py-1.5 text-sm text-bone outline-none focus:border-brass disabled:opacity-50";
 
 export const smallButtonClass =
   "border border-line px-2 py-1 text-xs text-ash transition hover:border-bone/50 hover:text-bone disabled:opacity-30";

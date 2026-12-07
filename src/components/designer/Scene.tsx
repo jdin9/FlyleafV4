@@ -5,6 +5,7 @@ import {
   type Placement,
   type SpineTextDirection,
   type Stack,
+  type TextAlign,
 } from "@/lib/layout";
 import type { CoverFont } from "./fonts";
 import { LINE_HEIGHT } from "./measure";
@@ -20,10 +21,16 @@ export type SceneProps = {
   font: CoverFont;
   textColor: string;
   title: TitleBlock | null;
-  spineLabels: string[];
+  /** The lines of text on each spine (more than one only when written across the spine). */
+  spineLines: string[][];
   spineSizeMm: number;
   spineDirection: SpineTextDirection;
+  spineAlign: TextAlign;
 };
+
+const ANCHOR: Record<TextAlign, "start" | "middle" | "end"> = { left: "start", center: "middle", right: "end" };
+/** Keeps text written across a spine off the very edges of the spine. */
+export const SPINE_EDGE_MM = 1;
 
 /**
  * The artwork and all the text, drawn in view coordinates (millimetres) with SVG's y pointing down:
@@ -52,11 +59,17 @@ export function SceneText(props: SceneProps) {
   return (
     <g fill={textColor} style={textStyle}>
       {title ? (
-        <text x={title.center.xMm} textAnchor="middle" fontSize={title.sizeMm}>
+        <text textAnchor={ANCHOR[title.align]} fontSize={title.sizeMm}>
           {title.lines.map((line, index) => {
             const offset = ((title.lines.length - 1) / 2 - index) * title.sizeMm * LINE_HEIGHT;
+            const x =
+              title.align === "left"
+                ? title.center.xMm - title.widthMm / 2
+                : title.align === "right"
+                  ? title.center.xMm + title.widthMm / 2
+                  : title.center.xMm;
             return (
-              <tspan key={index} x={title.center.xMm} y={-(title.center.yMm + offset)} dominantBaseline="central">
+              <tspan key={index} x={x} y={-(title.center.yMm + offset)} dominantBaseline="central">
                 {line || " "}
               </tspan>
             );
@@ -65,26 +78,58 @@ export function SceneText(props: SceneProps) {
       ) : null}
 
       {stack.spines.map((spine, index) => {
-        const label = props.spineLabels[index];
-        if (!label) return null;
+        const lines = props.spineLines[index] ?? [];
+        if (!lines.some((line) => line !== "")) return null;
         const direction = props.spineDirection;
-        // Anchor near the bottom of the book, in book coordinates, then turn it into the view.
-        const alongMm = spine.bottomMm + SPINE_TEXT_INSET_MM + (direction === "across" ? (props.spineSizeMm * LINE_HEIGHT) / 2 : 0);
-        const anchor = pointToView({ xMm: (spine.leftMm + spine.rightMm) / 2, yMm: alongMm }, orientation);
-        const x = anchor.xMm;
-        const y = -anchor.yMm;
+        const angle = spineTextAngle(orientation, direction);
+        const lineMm = props.spineSizeMm * LINE_HEIGHT;
+        const middle = (spine.leftMm + spine.rightMm) / 2;
+
+        if (direction !== "across") {
+          // One line along the spine, ending (or starting) near the bottom of the book.
+          const anchor = pointToView({ xMm: middle, yMm: spine.bottomMm + SPINE_TEXT_INSET_MM }, orientation);
+          return (
+            <text
+              key={spine.index}
+              x={anchor.xMm}
+              y={-anchor.yMm}
+              textAnchor={direction === "down" ? "end" : "start"}
+              dominantBaseline="central"
+              fontSize={props.spineSizeMm}
+              transform={`rotate(${angle} ${anchor.xMm} ${-anchor.yMm})`}
+            >
+              {lines[0]}
+            </text>
+          );
+        }
+
+        // Across the spine: up to three lines, stacked upward from near the bottom of the book.
+        const x =
+          props.spineAlign === "left"
+            ? spine.leftMm + SPINE_EDGE_MM
+            : props.spineAlign === "right"
+              ? spine.rightMm - SPINE_EDGE_MM
+              : middle;
         return (
-          <text
-            key={spine.index}
-            x={x}
-            y={y}
-            textAnchor={direction === "down" ? "end" : direction === "up" ? "start" : "middle"}
-            dominantBaseline="central"
-            fontSize={props.spineSizeMm}
-            transform={`rotate(${spineTextAngle(orientation, direction)} ${x} ${y})`}
-          >
-            {label}
-          </text>
+          <g key={spine.index}>
+            {lines.map((line, lineIndex) => {
+              const along = spine.bottomMm + SPINE_TEXT_INSET_MM + (lines.length - lineIndex - 0.5) * lineMm;
+              const anchor = pointToView({ xMm: x, yMm: along }, orientation);
+              return (
+                <text
+                  key={lineIndex}
+                  x={anchor.xMm}
+                  y={-anchor.yMm}
+                  textAnchor={ANCHOR[props.spineAlign]}
+                  dominantBaseline="central"
+                  fontSize={props.spineSizeMm}
+                  transform={`rotate(${angle} ${anchor.xMm} ${-anchor.yMm})`}
+                >
+                  {line}
+                </text>
+              );
+            })}
+          </g>
         );
       })}
     </g>

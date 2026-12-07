@@ -104,7 +104,7 @@ export function ArtworkPanel(props: Props) {
           type="button"
           disabled={props.loading}
           onClick={() => fileInput.current?.click()}
-          className="flex items-center justify-center gap-2 bg-brass px-4 py-2 text-night hover:bg-brass/85 disabled:opacity-70"
+          className="flex items-center justify-center gap-2 bg-brass px-4 py-1.5 text-sm text-night hover:bg-brass/85 disabled:opacity-70"
         >
           {props.loading ? (
             <>
@@ -160,7 +160,7 @@ export function ArtworkPanel(props: Props) {
         <label className="flex items-center justify-between gap-3 text-sm">
           <span>
             Edge colour
-            <span className="block text-xs text-ash">Fills any paper left over beyond the covers.</span>
+            <span className="block text-xs text-ash">Fills any paper your picture doesn’t reach.</span>
           </span>
           <input
             type="color"

@@ -1,7 +1,8 @@
 "use client";
 
-import { LARGE_TITLE_MAX_CHARS, type Orientation, type SpineTextDirection, type SpineTextMode } from "@/lib/layout";
-import { COVER_FONTS } from "./fonts";
+import { useEffect, useRef, useState } from "react";
+import { LARGE_TITLE_MAX_CHARS, type Orientation, type SpineTextDirection, type SpineTextMode, type TextAlign } from "@/lib/layout";
+import { COVER_FONTS, fontByKey } from "./fonts";
 import { mmToPoints } from "./measure";
 import type { TitleSettings } from "./types";
 import { Notice, inputClass } from "./ui";
@@ -30,142 +31,197 @@ type Props = {
   onSpineModeChange: (mode: SpineTextMode) => void;
   onSpineSizeChange: (sizeMm: number) => void;
   onSpineDirectionChange: (direction: SpineTextDirection) => void;
+  spineAlign: TextAlign;
+  onSpineAlignChange: (align: TextAlign) => void;
+  onTitleAlignChange: (align: TextAlign) => void;
 };
 
-const labelClass = "text-xs uppercase tracking-[0.2em] text-ash";
-
-/** The text controls, in a bar across the top of the designer. All text shares one font and colour. */
+/**
+ * The text controls: a slim bar above the preview (font, colour, title, spine text), with the
+ * finer settings tucked into a drop-down. All text shares one font and colour.
+ */
 export function TextBar(props: Props) {
   const { title } = props;
+  const [open, setOpen] = useState(false);
   const stacked = props.orientation === "stacked";
   const positionLabel = (pct: number) => {
     if (pct <= 5) return stacked ? "right" : "bottom";
     if (pct >= 95) return stacked ? "left" : "top";
     return `${pct}%`;
   };
+  const messages = [props.titleMessage, props.spineMessage].filter((message): message is string => Boolean(message));
 
   return (
-    <section aria-label="Text" className="flex flex-col gap-4 border border-line bg-coal/60 p-4">
-      <div className="flex flex-col gap-3 md:flex-row md:items-center">
-        <span className={`${labelClass} shrink-0`}>Font</span>
-        <div className="flex min-w-0 flex-1 flex-wrap gap-1">
-          {COVER_FONTS.map((font) => (
-            <button
-              key={font.key}
-              type="button"
-              onClick={() => props.onFontChange(font.key)}
-              aria-pressed={props.fontKey === font.key}
-              className={`shrink-0 whitespace-nowrap border px-3 py-1.5 text-base ${
-                props.fontKey === font.key ? "border-brass bg-brass/10" : "border-line hover:border-bone/40"
-              }`}
-              style={{ fontFamily: font.family, fontWeight: font.weight }}
-            >
-              {font.label}
-            </button>
-          ))}
-        </div>
-        <label className="flex shrink-0 items-center gap-2 text-sm">
-          <span className={labelClass}>Colour</span>
-          <input
-            type="color"
-            value={props.textColor}
-            onChange={(event) => props.onTextColorChange(event.target.value)}
-            className="h-9 w-12 cursor-pointer border border-line bg-transparent"
-            aria-label="Text colour"
-          />
-        </label>
+    <section aria-label="Text" className="border border-line bg-coal/60">
+      <div className="flex flex-wrap items-center gap-2 p-2">
+        <FontPicker value={props.fontKey} onChange={props.onFontChange} />
+        <input
+          type="color"
+          value={props.textColor}
+          onChange={(event) => props.onTextColorChange(event.target.value)}
+          className="h-8 w-9 shrink-0 cursor-pointer border border-line bg-transparent"
+          aria-label="Text colour"
+          title="Text colour"
+        />
+        <textarea
+          rows={1}
+          className={`${inputClass} min-w-40 flex-[2] resize-y`}
+          value={title.text}
+          placeholder="Title across the spines"
+          aria-label="Title across the spines"
+          onChange={(event) => props.onTitleTextChange(event.target.value)}
+        />
+        <select
+          className={`${inputClass} w-auto min-w-36 flex-1`}
+          aria-label="Small text on each spine"
+          value={props.spineMode}
+          onChange={(event) => props.onSpineModeChange(event.target.value as SpineTextMode)}
+        >
+          <option value="none">No spine text</option>
+          <option value="custom">My own spine text</option>
+          <option value="number">Numbers 1, 2, 3</option>
+          <option value="roman">Roman I, II, III</option>
+        </select>
+        <button
+          type="button"
+          onClick={() => setOpen((value) => !value)}
+          aria-expanded={open}
+          className="shrink-0 border border-line px-2.5 py-1.5 text-xs text-ash hover:border-bone/50 hover:text-bone"
+        >
+          Text settings {open ? "▴" : "▾"}
+        </button>
       </div>
 
-      <div className="grid gap-4 border-t border-line pt-4 lg:grid-cols-2 lg:gap-6">
-        <div className="flex flex-col gap-2">
-          <div className="flex items-baseline justify-between">
-            <span className={labelClass}>Title across the spines</span>
-            <span className="text-xs text-ash">
-              {title.text.length} / {LARGE_TITLE_MAX_CHARS}
-            </span>
-          </div>
-          <textarea
-            className={inputClass}
-            rows={1}
-            value={title.text}
-            placeholder="e.g. The Complete Collection"
-            onChange={(event) => props.onTitleTextChange(event.target.value)}
+      {open ? (
+        <div className="grid gap-x-5 gap-y-3 border-t border-line p-3 sm:grid-cols-2 lg:grid-cols-3">
+          <Slider
+            label="Title size"
+            value={title.sizeMm}
+            {...TITLE_SIZE_RANGE_MM}
+            step={0.5}
+            display={`${Math.round(mmToPoints(title.sizeMm))} pt`}
+            onChange={props.onTitleSizeChange}
           />
-          <div className="grid grid-cols-2 gap-4">
-            <Slider
-              label="Size"
-              value={title.sizeMm}
-              {...TITLE_SIZE_RANGE_MM}
-              step={0.5}
-              display={`${Math.round(mmToPoints(title.sizeMm))} pt`}
-              onChange={props.onTitleSizeChange}
-            />
-            <Slider
-              label="Position"
-              value={title.positionPct}
-              min={0}
-              max={100}
-              step={1}
-              display={positionLabel(title.positionPct)}
-              onChange={props.onTitlePositionChange}
-            />
-          </div>
-          {props.titleMessage ? <Notice tone="error">{props.titleMessage}</Notice> : null}
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <span className={labelClass}>Small text on each spine</span>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <Slider
+            label="Title position"
+            value={title.positionPct}
+            min={0}
+            max={100}
+            step={1}
+            display={positionLabel(title.positionPct)}
+            onChange={props.onTitlePositionChange}
+          />
+          <AlignPicker label="Title lines line up" value={title.align} onChange={props.onTitleAlignChange} />
+          <Slider
+            label="Spine text size"
+            value={props.spineSizeMm}
+            {...SPINE_SIZE_RANGE_MM}
+            step={0.25}
+            display={`${Math.round(mmToPoints(props.spineSizeMm))} pt`}
+            onChange={props.onSpineSizeChange}
+          />
+          <label className="flex flex-col gap-1 text-xs text-ash">
+            Spine text direction
             <select
               className={inputClass}
-              aria-label="Spine text"
-              value={props.spineMode}
-              onChange={(event) => props.onSpineModeChange(event.target.value as SpineTextMode)}
-            >
-              <option value="none">None</option>
-              <option value="custom">My own text for each book</option>
-              <option value="number">Numbers (1, 2, 3…)</option>
-              <option value="roman">Roman numerals (I, II, III…)</option>
-            </select>
-            <select
-              className={inputClass}
-              aria-label="Spine text direction"
               value={props.spineDirection}
-              disabled={props.spineMode === "none"}
               onChange={(event) => props.onSpineDirectionChange(event.target.value as SpineTextDirection)}
             >
               <option value="down">Reads top to bottom</option>
               <option value="up">Reads bottom to top</option>
               <option value="across">Across the spine</option>
             </select>
-          </div>
-          {props.spineMode !== "none" ? (
-            <Slider
-              label="Size"
-              value={props.spineSizeMm}
-              {...SPINE_SIZE_RANGE_MM}
-              step={0.25}
-              display={`${Math.round(mmToPoints(props.spineSizeMm))} pt`}
-              onChange={props.onSpineSizeChange}
-            />
+          </label>
+          {props.spineDirection === "across" ? (
+            <AlignPicker label="Spine text lines line up" value={props.spineAlign} onChange={props.onSpineAlignChange} />
           ) : null}
-          {props.spineMode === "custom" ? (
-            <p className="text-xs text-ash">Type each book&rsquo;s text in its card under &ldquo;Your books&rdquo;.</p>
-          ) : null}
-          {props.spineMessage ? <Notice tone="error">{props.spineMessage}</Notice> : null}
+          <p className="text-[11px] text-ash sm:col-span-2 lg:col-span-3">
+            Title: {title.text.length} / {LARGE_TITLE_MAX_CHARS} characters. Long titles wrap onto more lines on their own; press
+            Enter to start a new line yourself.
+            {props.spineDirection === "across" ? " Spine text across the spine wraps onto up to 3 lines." : ""}
+            {props.spineMode === "custom" ? " Type each book's spine text in its card under “Your books”." : ""}
+          </p>
         </div>
-      </div>
+      ) : null}
 
-      {props.fitWarnings.length > 0 ? (
-        <Notice tone="warning">
-          <ul className="list-disc pl-4">
-            {props.fitWarnings.map((warning) => (
-              <li key={warning}>{warning}</li>
-            ))}
-          </ul>
-        </Notice>
+      {messages.length > 0 || props.fitWarnings.length > 0 ? (
+        <div className="flex flex-col gap-2 border-t border-line p-2">
+          {messages.map((message) => (
+            <Notice key={message} tone="error">
+              {message}
+            </Notice>
+          ))}
+          {props.fitWarnings.length > 0 ? (
+            <Notice tone="warning">
+              <ul className="list-disc pl-4">
+                {props.fitWarnings.map((warning) => (
+                  <li key={warning}>{warning}</li>
+                ))}
+              </ul>
+            </Notice>
+          ) : null}
+        </div>
       ) : null}
     </section>
+  );
+}
+
+/** A drop-down that shows each font in its own typeface. */
+function FontPicker({ value, onChange }: { value: string; onChange: (key: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const current = fontByKey(value);
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: MouseEvent | KeyboardEvent) => {
+      if (event instanceof KeyboardEvent ? event.key === "Escape" : !ref.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [open]);
+
+  return (
+    <div ref={ref} className="relative shrink-0">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label={`Font: ${current.label}`}
+        className="flex w-44 items-center justify-between gap-2 border border-line bg-night/60 px-2.5 py-1 text-base hover:border-bone/40"
+      >
+        <span className="truncate" style={{ fontFamily: current.family, fontWeight: current.weight }}>
+          {current.label}
+        </span>
+        <span className="text-xs text-ash">▾</span>
+      </button>
+      {open ? (
+        <ul role="listbox" aria-label="Font" className="absolute left-0 top-full z-20 mt-1 w-56 border border-line bg-night py-1 shadow-xl shadow-black/50">
+          {COVER_FONTS.map((font) => (
+            <li key={font.key}>
+              <button
+                type="button"
+                role="option"
+                aria-selected={font.key === value}
+                onClick={() => {
+                  onChange(font.key);
+                  setOpen(false);
+                }}
+                className={`w-full px-3 py-1.5 text-left text-lg hover:bg-bone/5 ${font.key === value ? "text-brass" : ""}`}
+                style={{ fontFamily: font.family, fontWeight: font.weight }}
+              >
+                {font.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
   );
 }
 
@@ -187,7 +243,7 @@ function Slider({
   onChange: (value: number) => void;
 }) {
   return (
-    <label className="flex flex-col gap-1 text-sm">
+    <label className="flex flex-col gap-1 text-xs">
       <span className="flex justify-between text-ash">
         {label}
         <span className="text-bone">{display}</span>
@@ -202,5 +258,32 @@ function Slider({
         className="accent-[var(--brass)]"
       />
     </label>
+  );
+}
+
+function AlignPicker({ label, value, onChange }: { label: string; value: TextAlign; onChange: (align: TextAlign) => void }) {
+  const options: { value: TextAlign; label: string }[] = [
+    { value: "left", label: "Left" },
+    { value: "center", label: "Centre" },
+    { value: "right", label: "Right" },
+  ];
+  return (
+    <div className="flex flex-col gap-1 text-xs text-ash">
+      {label}
+      <div role="radiogroup" aria-label={label} className="flex border border-line">
+        {options.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            role="radio"
+            aria-checked={value === option.value}
+            onClick={() => onChange(option.value)}
+            className={`flex-1 px-2 py-1.5 ${value === option.value ? "bg-brass text-night" : "text-bone hover:bg-bone/5"}`}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }

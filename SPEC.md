@@ -50,7 +50,7 @@ Customers must have a **verified account** to save a design or place an order. T
 
 | Product | What gets printed for each book |
 |---|---|
-| **Full cover** | Back cover + spine + front cover. Leftover paper beyond the covers is filled with a **customer-chosen colour** out to the sheet edge (no separate flaps in this version). |
+| **Full cover** | Back cover + spine + front cover. The picture carries on past the covers out to the sheet edge; any paper it doesn't reach is filled with a **customer-chosen colour** (no separate flaps in this version). |
 | **Spine wrap** | The spine plus a **2 cm wrap** onto each cover |
 
 ### 3.2 Delivery
@@ -143,7 +143,7 @@ Customers can **upload their own artwork** (JPG or PNG). An upload is treated as
   - lined up with the bottom of the books
   - at least **2 cm past both outer spines** for spine wraps, or past the outer cover edges for full covers
 - When books are added, the artwork **quietly zooms out** just enough to keep covering the required area.
-- **How the books are shown:** **Standing on a shelf** (side by side) or **Stacked in a pile** (lying flat, spines facing out, book 1 at the bottom, each book's top to the left). A stacked pile can be lined up **left, centre or right** (by the books' tops, centres or bottoms). The artwork is placed on whichever view the customer chose, so the choice changes what prints on each book.
+- **How the books are shown:** **Standing on a shelf** (side by side) or **Stacked in a pile** (lying flat, spines facing out, book 1 at the bottom, each book's top to the left). Choosing Stacked switches the product to **Spine wrap** automatically; the customer can switch back to Full cover. A stacked pile can be lined up **left, centre or right** (by the books' tops, centres or bottoms). The artwork is placed on whichever view the customer chose, so the choice changes what prints on each book.
 - **Gap between spines:** an **admin setting** (default **2 mm**). It's always drawn in the preview. Customers can't change it.
 
 ### 5.4 Artwork quality and size checks
@@ -167,7 +167,9 @@ All text styles share one **font list** (about 10 curated, print-tested fonts) a
 
 - The **large title always reads level** on screen, standing or stacked. When stacked it must fit within the band every book shares (the shortest book's length).
 - **Small spine text direction:** *reads top to bottom* (the usual English spine; level when stacked), *reads bottom to top*, or *across the spine* (upright on a standing book).
-- On the design screen the text controls sit in a **bar across the top**, above the artwork and books steps.
+- **Wrapping:** the large title wraps onto as many lines as it needs to fit across the spines (the customer can also press Enter for a new line). Spine text written *across the spine* wraps onto **up to 3 lines**, so it can be made larger. Text along the spine stays on one line.
+- **Alignment:** title lines, and lines of spine text written across the spine, can line up **left, centre or right**. On a shelf, a left or right title also moves to that end of the row.
+- On the design screen the text controls sit in a **slim bar just above the preview**: font (a drop-down showing each font in its own typeface), colour, title, and spine text, with a **Text settings** drop-down for sizes, position, direction and alignment.
 - Spine text automatically fits each spine's width and stays within the shortest book's height.
 - If text won't fit, **block the change and explain why**. Text is never cut off silently.
 - The admin's toggles for each design decide which of these options appear.
@@ -176,7 +178,7 @@ All text styles share one **font list** (about 10 curated, print-tested fonts) a
 
 1. **Flat editing view:** all spines side by side, with see-through outlines, the gaps, green fold lines and the **SAMPLE** watermark. Artwork that won't print is shown lightly greyed out.
 2. **Shelf mockup:** a realistic "on the shelf" picture of the finished set.
-3. **Print sheet preview:** each sheet exactly as it will print, watermarked **SAMPLE**, shown below the designer: back cover, spine and front cover, the edge colour, fold marks and the order label. Text only prints on a book's own spine, never on its covers. This is the proof the customer approves at checkout.
+3. **Print sheet preview:** each sheet exactly as it will print, watermarked **SAMPLE**, shown below the designer: back cover, spine and front cover, fold marks and the order label. On full covers the picture runs right out to the paper's edges; the edge colour only fills paper the picture doesn't reach. Text only prints on a book's own spine, never on its covers. This is the proof the customer approves at checkout.
 
 ### 5.7 Saving
 
@@ -198,7 +200,7 @@ All text styles share one **font list** (about 10 curated, print-tested fonts) a
 - **One cover per sheet.**
 - Each sheet shows:
   - the cover centred, with **green fold lines** at the spine and cover edges
-  - leftover paper filled with the chosen colour to the sheet edge
+  - the picture continues to the sheet edge; any paper it doesn't reach gets the chosen colour
   - the **order number and book number** in the top-left corner
   - the ISBN or book label, if there is one
 - **Proofs and production files are drawn by the same code** as the on-screen print preview, so what customers approve is what prints.
@@ -305,7 +307,7 @@ Customers can reply to any email, and replies reach the owner.
 | # | Topic | Decision |
 |---|---|---|
 | 1 | Large-title limit | **500 characters** |
-| 2 | Flaps | **No flaps in this version.** Leftover paper is filled with a customer-chosen colour out to the sheet edge. |
+| 2 | Flaps | **No flaps in this version.** The picture runs to the sheet edge; paper it doesn't reach is filled with a customer-chosen colour. |
 | 3 | Fold marks on prints | **Green lines** |
 | 4 | Paper | **28 lb colour** |
 | 5 | Shipping / fulfilment | **Open.** The owner may hand printing and shipping to a print shop. Flat rate until decided. |

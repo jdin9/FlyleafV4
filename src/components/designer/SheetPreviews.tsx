@@ -30,11 +30,11 @@ type Props = SceneProps & {
 export function SheetPreviews(props: Props) {
   const { stack, product, settings } = props;
   return (
-    <section className="border border-line bg-coal/60 p-5">
-      <h2 className="font-display text-xl">Print preview</h2>
+    <section className="border border-line bg-coal/60 p-4">
+      <h2 className="font-display text-lg">Print preview</h2>
       <p className="mt-1 text-sm text-ash">
         One sheet per book, as it will be printed: back cover on the left, spine in the middle, front cover on the right.
-        Green marks show where to fold. The SAMPLE mark is removed once you order.
+        Green marks show where to fold. On full covers the picture carries on past the cover to the edge of the paper. The SAMPLE mark is removed once you order.
       </p>
       <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {stack.spines.map((spine) => {
@@ -93,12 +93,16 @@ function Sheet(props: Props & { spine: PlacedSpine; sheet: SheetLayout }) {
 
       <rect width={W} height={H} fill={product === "fullCover" ? props.fillColor : "#ffffff"} />
 
-      <g clipPath={`url(#${id}-cover)`}>
+      {/* Full covers: the picture runs right out to the paper's edges (the extra folds inside the
+          cover), and the edge colour only shows where the picture doesn't reach. Spine wraps stop at the wrap. */}
+      <g clipPath={product === "fullCover" ? undefined : `url(#${id}-cover)`}>
         <g transform={transform}>
           <SceneArtwork artwork={props.artwork} placement={props.placement} />
-          <g clipPath={`url(#${id}-spine)`}>
-            <SceneText {...props} />
-          </g>
+        </g>
+      </g>
+      <g transform={transform}>
+        <g clipPath={`url(#${id}-spine)`}>
+          <SceneText {...props} />
         </g>
       </g>
 

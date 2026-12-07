@@ -30,6 +30,7 @@ import {
   spineTextAngle,
   spineTextBox,
   titleCenter,
+  wrapText,
   toMm,
   toView,
   viewArea,
@@ -245,6 +246,21 @@ describe("text", () => {
     expect(largeTitleBox(stack)).toEqual({ widthMm: 158.5, heightMm: 235 });
     expect(spineTextBox(stack.spines[3], stack)).toEqual({ widthMm: 22.5, heightMm: 235 });
     expect(spineTextBox(stack.spines[3], stack, 12)).toEqual({ widthMm: 22.5, heightMm: 211 });
+  });
+
+  it("wraps text onto lines that fit, keeping typed line breaks", () => {
+    const width = (line: string) => line.length; // 1 mm per character
+    expect(wrapText("The Complete Collection", 12, width)).toEqual(["The Complete", "Collection"]);
+    expect(wrapText("One\nTwo three", 20, width)).toEqual(["One", "Two three"]);
+    expect(wrapText("Unbreakable", 5, width)).toBeNull();
+    expect(wrapText("a b c d", 1, width, 3)).toBeNull();
+    expect(wrapText("a b c", 1, width, 3)).toEqual(["a", "b", "c"]);
+  });
+
+  it("pushes the title to either end of the row when aligned", () => {
+    const shelf = computeStack(sampleBooks, settings);
+    expect(titleCenter(shelf, { widthMm: 50, heightMm: 10 }, 0, "left").xMm).toBe(25);
+    expect(titleCenter(shelf, { widthMm: 50, heightMm: 10 }, 0, "right").xMm).toBe(133.5);
   });
 
   it("turns spine text to the chosen direction", () => {

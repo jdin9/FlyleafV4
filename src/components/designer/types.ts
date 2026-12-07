@@ -1,4 +1,4 @@
-import type { Book } from "@/lib/layout";
+import type { Book, TextAlign } from "@/lib/layout";
 
 export type DesignerBook = Book & {
   id: number;
@@ -24,7 +24,15 @@ export type TitleSettings = {
   sizeMm: number;
   /** 0 = towards the bottom of the books, 100 = towards the top (left when stacked). */
   positionPct: number;
+  align: TextAlign;
 };
 
 /** A title ready to draw: its lines, size, and centre in view coordinates. */
-export type TitleBlock = { lines: string[]; sizeMm: number; center: { xMm: number; yMm: number } };
+export type TitleBlock = {
+  lines: string[];
+  sizeMm: number;
+  center: { xMm: number; yMm: number };
+  /** Width of the widest line, so lines can line up left or right within the block. */
+  widthMm: number;
+  align: TextAlign;
+};

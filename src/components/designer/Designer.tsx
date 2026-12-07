@@ -28,6 +28,7 @@ import {
   type Product,
   type SpineTextDirection,
   type SpineTextMode,
+  type TextAlign,
   type Stack,
   type TextFit,
   type Unit,
@@ -35,10 +36,10 @@ import {
 import { ArtworkPanel } from "./ArtworkPanel";
 import { BooksPanel } from "./BooksPanel";
 import { fontByKey, type CoverFont } from "./fonts";
-import { measureBlockMm, measureSpineLineMm } from "./measure";
+import { measureSpineTextMm, measureTitleMm } from "./measure";
 import { Preview } from "./Preview";
 import { SAMPLE_ARTWORK } from "./sampleArtwork";
-import { SPINE_TEXT_INSET_MM } from "./Scene";
+import { SPINE_EDGE_MM, SPINE_TEXT_INSET_MM } from "./Scene";
 import { SheetPreviews } from "./SheetPreviews";
 import { SPINE_SIZE_RANGE_MM, TITLE_SIZE_RANGE_MM, TextBar } from "./TextBar";
 import type { Artwork, DesignerBook, TitleBlock, TitleSettings } from "./types";
@@ -69,10 +70,11 @@ export function Designer() {
   const [spineWrapDismissed, setSpineWrapDismissed] = useState(false);
   const [fontKey, setFontKey] = useState("playfair");
   const [textColor, setTextColor] = useState("#f3e8de");
-  const [title, setTitle] = useState<TitleSettings>({ text: "", sizeMm: 12, positionPct: 55 });
+  const [title, setTitle] = useState<TitleSettings>({ text: "", sizeMm: 12, positionPct: 55, align: "center" });
   const [spineMode, setSpineMode] = useState<SpineTextMode>("roman");
   const [spineSizeMm, setSpineSizeMm] = useState(7);
   const [spineDirection, setSpineDirection] = useState<SpineTextDirection>("down");
+  const [spineAlign, setSpineAlign] = useState<TextAlign>("center");
   const [arrangement, setArrangement] = useState<Arrangement>(DEFAULT_ARRANGEMENT);
   const [uploading, setUploading] = useState(false);
   const [customTextMessage, setCustomTextMessage] = useState<{ id: number; text: string } | null>(null);
@@ -118,7 +120,8 @@ export function Designer() {
   const titleFit = (text: string, sizeMm: number, withFont: CoverFont, withStack: Stack): TextFit => {
     const length = checkLargeTitleLength(text);
     if (!length.fits || text.trim() === "") return length;
-    return checkTextFits(measureBlockMm(text, withFont, sizeMm), largeTitleBox(withStack));
+    const box = largeTitleBox(withStack);
+    return checkTextFits(measureTitleMm(text, withFont, sizeMm, box.widthMm).box, box);
   };
 
   const spineFit = (
@@ -132,7 +135,14 @@ export function Designer() {
       const spine = withStack.spines[index];
       if (!label || !spine) continue;
       const box = spineTextBox(spine, withStack, SPINE_TEXT_INSET_MM);
-      const fit = checkTextFits(measureSpineLineMm(label, withFont, sizeMm, direction), box);
+      const measured = measureSpineTextMm(label, withFont, sizeMm, direction, spine.spineMm - 2 * SPINE_EDGE_MM);
+      if (!measured.lines && direction === "across") {
+        return {
+          fits: false,
+          reason: `Book ${index + 1}: across the spine, text can wrap onto up to 3 lines. Try a smaller size or shorter text.`,
+        };
+      }
+      const fit = checkTextFits(measured.box, box);
       if (!fit.fits) return { fits: false, reason: `Book ${index + 1}: ${fit.reason}` };
     }
     return { fits: true };
@@ -147,8 +157,15 @@ export function Designer() {
   // Title position: keep the whole block within the band every book shares.
   let titleBlock: TitleBlock | null = null;
   if (title.text.trim() !== "") {
-    const block = measureBlockMm(title.text, font, title.sizeMm);
-    titleBlock = { lines: title.text.split("\n"), sizeMm: title.sizeMm, center: titleCenter(stack, block, title.positionPct) };
+    const measured = measureTitleMm(title.text, font, title.sizeMm, largeTitleBox(stack).widthMm);
+    const lines = measured.lines ?? title.text.split("\n");
+    titleBlock = {
+      lines,
+      sizeMm: title.sizeMm,
+      center: titleCenter(stack, measured.lines ? measured.box : { widthMm: 0, heightMm: 0 }, title.positionPct, title.align),
+      widthMm: measured.lines ? measured.box.widthMm : 0,
+      align: title.align,
+    };
   }
 
   // --- Handlers ---------------------------------------------------------------------------------
@@ -203,7 +220,7 @@ export function Designer() {
       return;
     }
     const largest = largestFittingSize(
-      (size) => measureBlockMm(title.text, font, size),
+      (size) => measureTitleMm(title.text, font, size, largeTitleBox(stack).widthMm).box,
       largeTitleBox(stack),
       TITLE_SIZE_RANGE_MM.min,
       sizeMm,
@@ -255,7 +272,11 @@ export function Designer() {
           : "The title won't fit that way. Make it smaller or shorter first.",
       );
     }
-    if (next.orientation !== arrangement.orientation) setRawPlacement(null);
+    if (next.orientation !== arrangement.orientation) {
+      setRawPlacement(null);
+      // A pile shows only the spines, so spine wraps are the natural choice. Full cover stays one click away.
+      if (next.orientation === "stacked") setProduct("spineWrap");
+    }
     setArrangement(next);
     setTitleMessage(null);
   };
@@ -283,8 +304,8 @@ export function Designer() {
   const ready = checklist.every((item) => item.ok);
 
   const orderSummary = (
-    <div className="border border-line bg-coal/60 p-5">
-      <h2 className="font-display text-xl">Ready to order?</h2>
+    <div className="border border-line bg-coal/60 p-4">
+      <h2 className="font-display text-lg">Ready to order?</h2>
       <ul className="mt-3 flex flex-col gap-1 text-sm">
         {checklist.map((item) => (
           <li key={item.label} className={item.ok ? "text-bone" : "text-ash"}>
@@ -306,130 +327,136 @@ export function Designer() {
     font,
     textColor,
     title: titleBlock,
-    spineLabels,
+    spineLines: spineLabels.map(
+      (label, index) =>
+        measureSpineTextMm(label, font, spineSizeMm, spineDirection, (stack.spines[index]?.spineMm ?? 0) - 2 * SPINE_EDGE_MM).lines ?? [label],
+    ),
+    spineAlign,
     spineSizeMm,
     spineDirection,
   };
 
   return (
-    <main className="mx-auto grid w-full max-w-7xl flex-1 gap-6 px-4 py-8 lg:grid-cols-[400px_minmax(0,1fr)] lg:px-6">
-      <div className="order-2 lg:order-none lg:col-span-2 lg:row-start-1">
-        <TextBar
-          fontKey={fontKey}
-          textColor={textColor}
-          title={title}
-          spineMode={spineMode}
-          spineSizeMm={spineSizeMm}
-          spineDirection={spineDirection}
-          orientation={arrangement.orientation}
-          titleMessage={titleMessage}
-          spineMessage={spineMessage}
-          fitWarnings={fitWarnings}
-          onFontChange={changeFont}
-          onTextColorChange={setTextColor}
-          onTitleTextChange={changeTitleText}
-          onTitleSizeChange={changeTitleSize}
-          onTitlePositionChange={(positionPct) => setTitle((current) => ({ ...current, positionPct }))}
-          onSpineModeChange={changeSpineMode}
-          onSpineSizeChange={changeSpineSize}
-          onSpineDirectionChange={changeSpineDirection}
-        />
-      </div>
+    <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-6 lg:px-6">
+      {/* Its own box, so the sticky preview can't slide over the print preview below. */}
+      <div className="grid gap-6 lg:grid-cols-[380px_minmax(0,1fr)]">
+        <div className="flex flex-col gap-3 lg:sticky lg:top-4 lg:col-start-2 lg:row-start-1 lg:self-start">
+          <TextBar
+            fontKey={fontKey}
+            textColor={textColor}
+            title={title}
+            spineMode={spineMode}
+            spineSizeMm={spineSizeMm}
+            spineDirection={spineDirection}
+            orientation={arrangement.orientation}
+            titleMessage={titleMessage}
+            spineMessage={spineMessage}
+            fitWarnings={fitWarnings}
+            onFontChange={changeFont}
+            onTextColorChange={setTextColor}
+            onTitleTextChange={changeTitleText}
+            onTitleSizeChange={changeTitleSize}
+            onTitlePositionChange={(positionPct) => setTitle((current) => ({ ...current, positionPct }))}
+            onSpineModeChange={changeSpineMode}
+            onSpineSizeChange={changeSpineSize}
+            onSpineDirectionChange={changeSpineDirection}
+            spineAlign={spineAlign}
+            onSpineAlignChange={setSpineAlign}
+            onTitleAlignChange={(align) => setTitle((current) => ({ ...current, align }))}
+          />
 
-      <div className="order-1 flex flex-col gap-3 lg:order-none lg:sticky lg:top-6 lg:col-start-2 lg:row-start-2 lg:self-start">
-        <div className="flex flex-wrap items-stretch gap-2">
-          <div className="min-w-56 flex-1">
-            <Segmented
-              label="How the books are shown"
-              value={arrangement.orientation}
-              onChange={(orientation) => changeArrangement({ ...arrangement, orientation })}
-              options={[
-                { value: "standing", label: "Standing on a shelf" },
-                { value: "stacked", label: "Stacked in a pile" },
-              ]}
-            />
-          </div>
-          {arrangement.orientation === "stacked" ? (
+          <div className="flex flex-wrap items-stretch gap-2">
             <div className="min-w-56 flex-1">
               <Segmented
-                label="Line the pile up"
-                value={arrangement.align}
-                onChange={(align) => changeArrangement({ ...arrangement, align })}
+                label="How the books are shown"
+                value={arrangement.orientation}
+                onChange={(orientation) => changeArrangement({ ...arrangement, orientation })}
                 options={[
-                  { value: "left", label: "Left" },
-                  { value: "center", label: "Centre" },
-                  { value: "right", label: "Right" },
+                  { value: "standing", label: "Standing on a shelf" },
+                  { value: "stacked", label: "Stacked in a pile" },
                 ]}
               />
             </div>
-          ) : null}
+            {arrangement.orientation === "stacked" ? (
+              <div className="min-w-56 flex-1">
+                <Segmented
+                  label="Line the pile up"
+                  value={arrangement.align}
+                  onChange={(align) => changeArrangement({ ...arrangement, align })}
+                  options={[
+                    { value: "left", label: "Left" },
+                    { value: "center", label: "Centre" },
+                    { value: "right", label: "Right" },
+                  ]}
+                />
+              </div>
+            ) : null}
+          </div>
+
+          <div className="h-[34vh] border border-line bg-night sm:h-[42vh] lg:h-[50vh]">
+            <Preview
+              {...sceneProps}
+              area={area}
+              product={product}
+              settings={settings}
+              loading={uploading}
+              onPan={(dx, dy) => setRawPlacement(panPlacement(placement, dx, dy, artwork, area, settings))}
+              onZoom={(factor, anchor) => setRawPlacement(zoomPlacement(placement, factor, anchor, artwork, area, settings))}
+            />
+          </div>
+          <div className="flex flex-wrap justify-between gap-2 text-xs text-ash">
+            <span>
+              {books.length} {books.length === 1 ? "book" : "books"} · {formatLength(stack.rowWidthMm, unit)}{" "}
+              {arrangement.orientation === "stacked" ? "tall as a pile" : "wide on the shelf"} · tallest {formatLength(stack.tallestMm, unit)}
+            </span>
+            <span>Green lines show the folds. Greyed areas won&rsquo;t be printed.</span>
+          </div>
+
+          <div className="hidden lg:block">{orderSummary}</div>
         </div>
 
-        <div className="h-[34vh] border border-line bg-night sm:h-[45vh] lg:h-[58vh]">
-          <Preview
-            {...sceneProps}
-            area={area}
+        <div className="flex flex-col gap-4 lg:col-start-1 lg:row-start-1">
+          <ArtworkPanel
             product={product}
-            settings={settings}
+            artwork={artwork}
+            fillColor={fillColor}
+            dpi={dpi}
+            minDpi={settings.minDpi}
+            lowResAccepted={lowResAccepted}
+            suggestSpineWrap={suggestSpineWrap}
             loading={uploading}
-            onPan={(dx, dy) => setRawPlacement(panPlacement(placement, dx, dy, artwork, area, settings))}
-            onZoom={(factor, anchor) => setRawPlacement(zoomPlacement(placement, factor, anchor, artwork, area, settings))}
+            onLoadingChange={setUploading}
+            onProductChange={setProduct}
+            onFillColorChange={setFillColor}
+            onArtworkChange={changeArtwork}
+            onLowResAcceptedChange={setLowResAccepted}
+            onDismissSpineWrapSuggestion={() => setSpineWrapDismissed(true)}
+            onRecenter={() => setRawPlacement(recenterPlacement(placement, artwork, area, settings))}
+            onZoom={(factor) => setRawPlacement(zoomPlacement(placement, factor, areaCenter, artwork, area, settings))}
+          />
+          <BooksPanel
+            books={books}
+            issues={issues}
+            unit={unit}
+            inchesAccepted={inchesAccepted}
+            product={product}
+            orientation={arrangement.orientation}
+            customText={spineMode === "custom"}
+            customTextMessage={customTextMessage}
+            onUnitChange={setUnit}
+            onInchesAcceptedChange={setInchesAccepted}
+            onBookChange={updateBook}
+            onCustomTextChange={changeSpineCustomText}
+            onAddBook={addBook}
+            onRemoveBook={removeBook}
+            onMoveBook={moveBook}
           />
         </div>
-        <div className="flex flex-wrap justify-between gap-2 text-xs text-ash">
-          <span>
-            {books.length} {books.length === 1 ? "book" : "books"} · {formatLength(stack.rowWidthMm, unit)}{" "}
-            {arrangement.orientation === "stacked" ? "tall as a pile" : "wide on the shelf"} · tallest {formatLength(stack.tallestMm, unit)}
-          </span>
-          <span>Green lines show the folds. Greyed areas won&rsquo;t be printed.</span>
-        </div>
-
-        <div className="hidden lg:block">{orderSummary}</div>
       </div>
 
-      <div className="order-3 flex flex-col gap-4 lg:order-none lg:col-start-1 lg:row-start-2">
-        <ArtworkPanel
-          product={product}
-          artwork={artwork}
-          fillColor={fillColor}
-          dpi={dpi}
-          minDpi={settings.minDpi}
-          lowResAccepted={lowResAccepted}
-          suggestSpineWrap={suggestSpineWrap}
-          loading={uploading}
-          onLoadingChange={setUploading}
-          onProductChange={setProduct}
-          onFillColorChange={setFillColor}
-          onArtworkChange={changeArtwork}
-          onLowResAcceptedChange={setLowResAccepted}
-          onDismissSpineWrapSuggestion={() => setSpineWrapDismissed(true)}
-          onRecenter={() => setRawPlacement(recenterPlacement(placement, artwork, area, settings))}
-          onZoom={(factor) => setRawPlacement(zoomPlacement(placement, factor, areaCenter, artwork, area, settings))}
-        />
-        <BooksPanel
-          books={books}
-          issues={issues}
-          unit={unit}
-          inchesAccepted={inchesAccepted}
-          product={product}
-          orientation={arrangement.orientation}
-          customText={spineMode === "custom"}
-          customTextMessage={customTextMessage}
-          onUnitChange={setUnit}
-          onInchesAcceptedChange={setInchesAccepted}
-          onBookChange={updateBook}
-          onCustomTextChange={changeSpineCustomText}
-          onAddBook={addBook}
-          onRemoveBook={removeBook}
-          onMoveBook={moveBook}
-        />
-      </div>
+      <SheetPreviews {...sceneProps} product={product} settings={settings} fillColor={fillColor} />
 
-      <div className="order-4 lg:order-none lg:col-span-2 lg:row-start-3">
-        <SheetPreviews {...sceneProps} product={product} settings={settings} fillColor={fillColor} />
-      </div>
-
-      <div className="order-5 lg:hidden">{orderSummary}</div>
+      <div className="lg:hidden">{orderSummary}</div>
     </main>
   );
 }

@@ -2,7 +2,7 @@
  * Measures text in millimetres using the browser's real font metrics, so the layout engine's
  * fit rules (src/lib/layout/text.ts) can be checked on screen.
  */
-import { spineLineBox, type Box, type SpineTextDirection } from "@/lib/layout";
+import { SPINE_ACROSS_MAX_LINES, spineLineBox, wrapText, type Box, type SpineTextDirection } from "@/lib/layout";
 import type { CoverFont } from "./fonts";
 
 export const LINE_HEIGHT = 1.2;
@@ -32,9 +32,40 @@ export function measureBlockMm(text: string, font: CoverFont, sizeMm: number): B
   };
 }
 
-/** Space a single line of spine text takes up on the spine, in book coordinates, for its direction. */
-export function measureSpineLineMm(text: string, font: CoverFont, sizeMm: number, direction: SpineTextDirection): Box {
-  return spineLineBox({ lengthMm: measureLineMm(text, font, sizeMm), thicknessMm: sizeMm * LINE_HEIGHT }, direction);
+/** Text broken into lines, and the space the block takes up. `lines` is null if it can't be wrapped to fit. */
+export type MeasuredText = { lines: string[] | null; box: Box };
+
+const TOO_WIDE: Box = { widthMm: Infinity, heightMm: Infinity };
+
+/** The large title, wrapped onto as many lines as it needs to fit `maxWidthMm`. */
+export function measureTitleMm(text: string, font: CoverFont, sizeMm: number, maxWidthMm: number): MeasuredText {
+  const lines = wrapText(text, maxWidthMm, (line) => measureLineMm(line, font, sizeMm));
+  if (!lines) return { lines: null, box: TOO_WIDE };
+  return { lines, box: measureBlockMm(lines.join("\n"), font, sizeMm) };
+}
+
+/**
+ * Spine text and the space it takes up on the spine, in book coordinates. Along the spine it is one
+ * line; across the spine it wraps onto up to three lines to fit the spine's width.
+ */
+export function measureSpineTextMm(
+  text: string,
+  font: CoverFont,
+  sizeMm: number,
+  direction: SpineTextDirection,
+  spineWidthMm: number,
+): MeasuredText {
+  const thicknessMm = sizeMm * LINE_HEIGHT;
+  if (direction !== "across") {
+    const single = text.replace(/\n/g, " ");
+    return { lines: [single], box: spineLineBox({ lengthMm: measureLineMm(single, font, sizeMm), thicknessMm }, direction) };
+  }
+  const lines = wrapText(text, spineWidthMm, (line) => measureLineMm(line, font, sizeMm), SPINE_ACROSS_MAX_LINES);
+  if (!lines) return { lines: null, box: TOO_WIDE };
+  return {
+    lines,
+    box: { widthMm: Math.max(...lines.map((line) => measureLineMm(line, font, sizeMm))), heightMm: lines.length * thicknessMm },
+  };
 }
 
 export const MM_PER_POINT = 25.4 / 72;

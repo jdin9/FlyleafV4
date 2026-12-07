@@ -18,6 +18,45 @@ export type SpineTextMode = "none" | "custom" | "title" | "number" | "roman";
  */
 export type SpineTextDirection = "down" | "up" | "across";
 
+/** How lines of text line up with each other (and, for the title on a shelf, across the row). */
+export type TextAlign = "left" | "center" | "right";
+
+/** Spine text running across the spine can wrap onto at most this many lines. */
+export const SPINE_ACROSS_MAX_LINES = 3;
+
+/**
+ * Breaks text into lines no wider than `maxWidthMm`, at spaces, keeping any line breaks the
+ * customer typed. Returns null if a single word is too wide, or more than `maxLines` lines are needed.
+ */
+export function wrapText(
+  text: string,
+  maxWidthMm: number,
+  measureLine: (line: string) => number,
+  maxLines = Infinity,
+): string[] | null {
+  const lines: string[] = [];
+  for (const paragraph of text.split("\n")) {
+    const words = paragraph.split(/ +/).filter((word) => word !== "");
+    if (words.length === 0) {
+      lines.push("");
+      continue;
+    }
+    let line = "";
+    for (const word of words) {
+      if (measureLine(word) > maxWidthMm) return null;
+      const candidate = line ? `${line} ${word}` : word;
+      if (line && measureLine(candidate) > maxWidthMm) {
+        lines.push(line);
+        line = word;
+      } else {
+        line = candidate;
+      }
+    }
+    lines.push(line);
+  }
+  return lines.length > maxLines ? null : lines;
+}
+
 export type Box = { widthMm: number; heightMm: number };
 
 export type TextFit = { fits: true } | { fits: false; reason: string };
@@ -34,10 +73,21 @@ export function largeTitleBox(stack: Stack): Box {
 /**
  * Where the centre of the large title goes, in view coordinates. `positionPct` slides it along the
  * books' length: 0 = towards the bottom of the books, 100 = towards the top (left when stacked).
+ * On a shelf, `align` also pushes the block to the left or right end of the row.
  */
-export function titleCenter(stack: Stack, block: Box, positionPct: number): { xMm: number; yMm: number } {
+export function titleCenter(
+  stack: Stack,
+  block: Box,
+  positionPct: number,
+  align: TextAlign = "center",
+): { xMm: number; yMm: number } {
   const band = titleBand(stack);
   const stacked = stack.arrangement.orientation === "stacked";
+  if (!stacked && align !== "center") {
+    const xMm = align === "left" ? band.left + block.widthMm / 2 : band.right - block.widthMm / 2;
+    const center = titleCenter(stack, block, positionPct, "center");
+    return { xMm, yMm: center.yMm };
+  }
   // Room along the books' length, in book coordinates: the block's height standing, its width stacked.
   const along = stacked ? block.widthMm : block.heightMm;
   const low = band.bottom + along / 2;
