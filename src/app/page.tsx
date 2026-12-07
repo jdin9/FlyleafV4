@@ -26,7 +26,7 @@ export default function Home() {
   );
 }
 
-/** Decorative row of spines: one artwork flowing across a set, the idea at the heart of Flyleaf. */
+/** Decorative row of spines: one artwork flowing across a set, the idea at the heart of Flyleaf Frames. */
 function BookRow() {
   const spines = [
     { width: 46, height: 300 },

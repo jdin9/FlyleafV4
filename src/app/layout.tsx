@@ -8,7 +8,7 @@ const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Flyleaf — Custom book covers",
+  title: "Flyleaf Frames — Custom book covers",
   description: "Design custom covers for one book or a whole set, printed to fit your shelf.",
 };
 
@@ -21,7 +21,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </Suspense>
         <div className="flex flex-1 flex-col">{children}</div>
         <footer className="border-t border-line px-6 py-8 text-center text-sm text-ash">
-          © Flyleaf · Custom book covers, printed in Canada
+          © Flyleaf Frames · Custom book covers, printed in Canada
         </footer>
       </body>
     </html>

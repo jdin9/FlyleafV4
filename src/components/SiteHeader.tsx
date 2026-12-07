@@ -9,7 +9,7 @@ export async function SiteHeader() {
     <header className="border-b border-line bg-night/80 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
         <Link href="/" className="font-display text-2xl tracking-tight">
-          Flyleaf
+          Flyleaf Frames
         </Link>
         <nav className="flex items-center gap-6 text-sm">
           {user ? (
@@ -33,7 +33,7 @@ export function SiteHeaderFallback() {
     <header className="border-b border-line bg-night/80">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
         <Link href="/" className="font-display text-2xl tracking-tight">
-          Flyleaf
+          Flyleaf Frames
         </Link>
         <span className="h-9 w-24" />
       </div>

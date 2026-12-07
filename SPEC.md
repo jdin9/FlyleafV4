@@ -8,7 +8,7 @@
 
 ## 1. What Flyleaf is
 
-Flyleaf is a **custom book cover designer**. Customers design printed covers (dust jackets or spine wraps) for one book or a whole set. They pick a design from the Flyleaf library or upload their own artwork, enter their books' measurements, adjust the design and text, check a realistic preview, and order **printed covers shipped to them**.
+**Flyleaf Frames** (the brand name customers see) is a **custom book cover designer**. Customers design printed covers (dust jackets or spine wraps) for one book or a whole set. They pick a design from the Flyleaf library or upload their own artwork, enter their books' measurements, adjust the design and text, check a realistic preview, and order **printed covers shipped to them**.
 
 Some designs run one image across every spine, so the set forms a picture on the shelf. Many won't: a design can repeat on every book, give each book its own artwork, or mix the two (see §4).
 
