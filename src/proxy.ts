@@ -7,6 +7,15 @@ import { isSupabaseConfigured, supabasePublishableKey, supabaseUrl } from "@/lib
  * writing any refreshed auth cookies onto the response.
  */
 export async function proxy(request: NextRequest) {
+  // If Supabase sends a sign-in back to the home page (it does when the return address isn't on its
+  // Redirect URLs list), finish the sign-in instead of dropping the code.
+  const { pathname, searchParams } = request.nextUrl;
+  if (pathname === "/" && searchParams.has("code")) {
+    const callback = request.nextUrl.clone();
+    callback.pathname = "/auth/callback";
+    return NextResponse.redirect(callback);
+  }
+
   let response = NextResponse.next({ request });
   if (!isSupabaseConfigured) return response;
 
