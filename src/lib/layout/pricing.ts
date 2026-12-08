@@ -11,14 +11,11 @@ export type Delivery = "printed" | "pdf";
 export type PriceSettings = {
   baseFeeCents: number;
   packagingFeeCents: number;
-  /** Flat shipping until live rates are chosen (SPEC §3.2). */
-  flatShippingCents: number;
 };
 
 export const DEFAULT_PRICE_SETTINGS: PriceSettings = {
   baseFeeCents: 1500,
   packagingFeeCents: 300,
-  flatShippingCents: 1500,
 };
 
 export type PriceLine = { label: string; cents: number };
@@ -28,7 +25,8 @@ export function priceOrder(
   delivery: Delivery,
   sheets: PaperSize[],
   settings: PriceSettings,
-  shippingCents: number = settings.flatShippingCents,
+  /** From `shippingFor` (src/lib/layout/shipping.ts); ignored for PDF orders. */
+  shippingCents = 0,
 ): PriceBreakdown {
   const lines: PriceLine[] = [{ label: "Base fee", cents: settings.baseFeeCents }];
   if (delivery === "printed") lines.push({ label: "Packaging", cents: settings.packagingFeeCents });

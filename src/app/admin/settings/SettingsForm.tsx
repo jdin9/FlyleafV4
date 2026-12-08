@@ -2,18 +2,24 @@
 
 import { useState, useTransition } from "react";
 import {
+  COUNTRY_CODES,
   LAYOUT_LIMITS,
+  countryName,
   PRICE_LABELS,
   paperIdFor,
   validateSiteSettings,
   type LayoutSettings,
   type PaperSize,
   type PriceSettings,
+  type ShippingSettings,
   type SiteSettings,
 } from "@/lib/layout";
 import { saveSiteSettings } from "./actions";
 
 const MM_PER_INCH = 25.4;
+/** Every country, sorted by its English name, for the shipping drop-downs. */
+const COUNTRIES = COUNTRY_CODES.map((code) => ({ code, name: countryName(code) })).sort((a, b) => a.name.localeCompare(b.name));
+
 const inputClass =
   "w-full border border-line bg-night/60 px-2.5 py-1.5 text-sm text-bone outline-none focus:border-brass";
 
@@ -32,6 +38,10 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
     setSettings((current) => ({ ...current, layout: { ...current.layout, [key]: value } }));
   const setPrice = (key: keyof PriceSettings, cents: number) =>
     setSettings((current) => ({ ...current, pricing: { ...current.pricing, [key]: cents } }));
+  const setShipping = (change: Partial<ShippingSettings>) =>
+    setSettings((current) => ({ ...current, shipping: { ...current.shipping, ...change } }));
+  const setRate = (index: number, change: Partial<ShippingSettings["rates"][number]>) =>
+    setShipping({ rates: settings.shipping.rates.map((rate, i) => (i === index ? { ...rate, ...change } : rate)) });
   const setPaper = (index: number, change: Partial<PaperSize>) =>
     setSettings((current) => ({
       ...current,
@@ -135,7 +145,7 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
         </button>
       </Card>
 
-      <Card title="Prices (CAD)" note="Printed order = base fee + packaging + each sheet's print price + shipping. PDF order = base fee + each sheet's PDF price.">
+      <Card title="Prices (CAD)" note="Printed order = base fee + packaging + each sheet's print price + shipping to their country. PDF order = base fee + each sheet's PDF price.">
         <div className="grid gap-4 sm:grid-cols-3">
           {(Object.keys(PRICE_LABELS) as (keyof PriceSettings)[]).map((key) => (
             <label key={key} className="flex flex-col gap-1 text-xs text-ash">
@@ -143,6 +153,69 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
               <MoneyInput cents={settings.pricing[key]} onChange={(cents) => setPrice(key, cents)} />
             </label>
           ))}
+        </div>
+      </Card>
+
+      <Card title="Shipping (CAD)" note="One fee per printed order, by the country it ships to. Countries not listed use the “everywhere else” fee, or can't order prints if it's off.">
+        <div className="flex flex-col gap-2">
+          {settings.shipping.rates.map((rate, index) => {
+            const taken = new Set(settings.shipping.rates.filter((_, i) => i !== index).map((other) => other.country));
+            return (
+              <div key={index} className="flex flex-wrap items-center gap-2">
+                <select
+                  className={`${inputClass} w-auto min-w-56 flex-1`}
+                  value={rate.country}
+                  aria-label="Country"
+                  onChange={(event) => setRate(index, { country: event.target.value })}
+                >
+                  {COUNTRIES.filter((country) => !taken.has(country.code)).map((country) => (
+                    <option key={country.code} value={country.code}>
+                      {country.name}
+                    </option>
+                  ))}
+                </select>
+                <div className="w-36">
+                  <MoneyInput cents={rate.cents} onChange={(cents) => setRate(index, { cents })} />
+                </div>
+                <button
+                  type="button"
+                  className="border border-line px-2 py-1 text-xs text-ash hover:border-bone/50 hover:text-bone"
+                  onClick={() => setShipping({ rates: settings.shipping.rates.filter((_, i) => i !== index) })}
+                >
+                  Remove
+                </button>
+              </div>
+            );
+          })}
+        </div>
+        <button
+          type="button"
+          className="self-start border border-dashed border-bone/30 px-3 py-1.5 text-sm hover:border-brass hover:text-brass"
+          onClick={() => {
+            const used = new Set(settings.shipping.rates.map((rate) => rate.country));
+            const next = ["CA", "US", "GB", "AU"].find((code) => !used.has(code)) ?? COUNTRIES.find((country) => !used.has(country.code))?.code;
+            if (next) setShipping({ rates: [...settings.shipping.rates, { country: next, cents: settings.shipping.everywhereElseCents ?? 0 }] });
+          }}
+        >
+          + Add a country
+        </button>
+        <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
+          <label className="flex cursor-pointer items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={settings.shipping.everywhereElseCents !== null}
+              onChange={(event) => setShipping({ everywhereElseCents: event.target.checked ? 0 : null })}
+              className="h-4 w-4 accent-[var(--brass)]"
+            />
+            Ship everywhere else
+          </label>
+          {settings.shipping.everywhereElseCents !== null ? (
+            <div className="w-36">
+              <MoneyInput cents={settings.shipping.everywhereElseCents} onChange={(cents) => setShipping({ everywhereElseCents: cents })} />
+            </div>
+          ) : (
+            <span className="text-xs text-ash">Only the countries above can order prints.</span>
+          )}
         </div>
       </Card>
 

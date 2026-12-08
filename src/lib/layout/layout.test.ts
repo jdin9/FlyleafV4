@@ -6,6 +6,7 @@ import {
   DEFAULT_SITE_SETTINGS,
   normalizeSiteSettings,
   paperIdFor,
+  shippingFor,
   validateSiteSettings,
   artworkArea,
   bestDpiFor,
@@ -361,13 +362,13 @@ describe("pricing", () => {
   const [letter, , tabloid] = DEFAULT_PAPER_SIZES;
 
   it("prices printed orders: base + packaging + sheets + shipping", () => {
-    const price = priceOrder("printed", [tabloid, tabloid, letter], DEFAULT_PRICE_SETTINGS);
+    const price = priceOrder("printed", [tabloid, tabloid, letter], DEFAULT_PRICE_SETTINGS, 1500);
     expect(price.totalCents).toBe(1500 + 300 + 2 * 700 + 400 + 1500);
     expect(price.lines.map((line) => line.label)).toContain("2 × Tabloid 11×17\" sheets");
   });
 
   it("prices PDF orders without packaging or shipping", () => {
-    const price = priceOrder("pdf", [tabloid], DEFAULT_PRICE_SETTINGS);
+    const price = priceOrder("pdf", [tabloid], DEFAULT_PRICE_SETTINGS, 1500);
     expect(price.totalCents).toBe(1500 + 400);
   });
 
@@ -409,6 +410,36 @@ describe("site settings", () => {
     const lettersOnly = DEFAULT_PAPER_SIZES.map((paper) => ({ ...paper, active: paper.id === "letter" }));
     expect(choosePaper({ widthMm: 250, heightMm: 190 }, lettersOnly, settings)?.paper.id).toBe("letter");
     expect(choosePaper({ widthMm: 340, heightMm: 235 }, lettersOnly, settings)).toBeNull();
+  });
+
+  it("charges shipping by country, with an optional fee for everywhere else", () => {
+    const shipping = { rates: [{ country: "CA", cents: 1500 }, { country: "US", cents: 2500 }], everywhereElseCents: null };
+    expect(shippingFor("ca", shipping)).toBe(1500);
+    expect(shippingFor("US", shipping)).toBe(2500);
+    expect(shippingFor("FR", shipping)).toBeNull();
+    expect(shippingFor("FR", { ...shipping, everywhereElseCents: 4000 })).toBe(4000);
+  });
+
+  it("turns an old flat shipping fee into a fee for everywhere, and drops bad countries", () => {
+    expect(normalizeSiteSettings({ pricing: { flatShippingCents: 1800 } }).shipping).toEqual({
+      rates: [{ country: "CA", cents: 1800 }],
+      everywhereElseCents: 1800,
+    });
+    const loaded = normalizeSiteSettings({
+      shipping: { rates: [{ country: "us", cents: 2500 }, { country: "US", cents: 1 }, { country: "XX", cents: 5 }], everywhereElseCents: null },
+    });
+    expect(loaded.shipping).toEqual({ rates: [{ country: "US", cents: 2500 }], everywhereElseCents: null });
+  });
+
+  it("explains shipping problems before saving", () => {
+    const shipping = { rates: [{ country: "CA", cents: 1500 }, { country: "CA", cents: -1 }], everywhereElseCents: null };
+    expect(validateSiteSettings({ ...DEFAULT_SITE_SETTINGS, shipping })).toEqual([
+      "Shipping: Canada is listed twice.",
+      "Shipping to Canada can't be negative.",
+    ]);
+    expect(validateSiteSettings({ ...DEFAULT_SITE_SETTINGS, shipping: { rates: [], everywhereElseCents: null } })).toEqual([
+      "Add at least one country to ship to.",
+    ]);
   });
 
   it("makes unique ids for new paper sizes", () => {

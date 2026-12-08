@@ -63,7 +63,7 @@ Customers must have a **verified account** to save a design or place an order. T
 How printed orders are fulfilled (printed and shipped by the owner, or handed to a print shop) is **to be decided** (§11). Until then:
 
 - the order goes into the admin production queue
-- shipping is a flat rate the admin sets
+- shipping is a fee per country the admin sets, plus an optional fee for everywhere else (off = we don't ship there)
 
 ---
 
@@ -221,7 +221,7 @@ PDF order     = base fee + (sheets × digital price for each sheet's size)   ←
 (Later, with outside sellers: + seller base fee + sheets × seller sheet fee)
 ```
 
-- The admin sets: base fee, packaging fee, a print and digital price for **each paper size**, and (for now) a flat shipping rate.
+- The admin sets: base fee, packaging fee, a print and digital price for **each paper size**, and a shipping fee **for each country**, plus an optional "everywhere else" fee.
 - **Every price shown anywhere comes from this one formula.**
 - A placed order **keeps the prices it was charged**, even if the admin changes prices later.
 - **No refunds** for covers made to the customer's own measurements. This is in the terms and in the checkout agreement (§2.1).
@@ -253,7 +253,8 @@ Customers can reply to any email, and replies reach the owner.
 - **Settings:**
   - **Offer PDF downloads (on/off, default off)**
   - paper sizes and prices
-  - base, packaging and flat shipping fees
+  - base and packaging fees
+  - shipping fee per country, and an optional fee for everywhere else
   - spine gap
   - spine-wrap allowance (2 cm)
   - clearances
@@ -276,7 +277,7 @@ Customers can reply to any email, and replies reach the owner.
 | Email | **Resend** (or similar) | Order emails with logging |
 | Print files | **pdfkit** on the server, from the shared layout engine (cover fonts bundled from `assets/fonts/cover`) | Accurate to the millimetre. One code path for proofs and production files. |
 | ISBN data | Open Library, then Google Books | Free |
-| Shipping / fulfilment | **Decide later** (§11) | Flat rate until then |
+| Shipping / fulfilment | **Decide later** (§11) | Admin-set fee per country until then |
 
 ### Engineering rules
 
@@ -291,7 +292,7 @@ Customers can reply to any email, and replies reach the owner.
 ## 11. Data model (first draft)
 
 - `profiles`: user id, name, phone, role (customer / admin / seller-later), email verified
-- `settings`: one row with `pdf_enabled` (default false), the gap, clearances, fees, flat shipping, DPI level, community threshold and video links
+- `settings`: one row with `pdf_enabled` (default false), the gap, clearances, fees, shipping by country, DPI level, community threshold and video links
 - `paper_sizes`: name, width_mm, height_mm, print_price, digital_price, active
 - `fonts`: name, file, active
 - `designs`: title, spine mode, cover mode, book count or repeat rule, status (draft/published), tags, toggles, default cover colour, version, owner (admin now, sellers later)
@@ -314,6 +315,6 @@ Customers can reply to any email, and replies reach the owner.
 | 2 | Flaps | **No flaps in this version.** The picture runs to the sheet edge; paper it doesn't reach stays white. |
 | 3 | Fold marks on prints | **Green lines** |
 | 4 | Paper | **28 lb colour** |
-| 5 | Shipping / fulfilment | **Open.** The owner may hand printing and shipping to a print shop. Flat rate until decided. |
+| 5 | Shipping / fulfilment | **Open.** The owner may hand printing and shipping to a print shop. Fee per country until decided. |
 | 6 | Refunds for wrong measurements | **No refunds.** Customers agree to this at checkout. |
 | 7 | Videos | The **owner records** a how-to-measure video and a how-to-fold video |

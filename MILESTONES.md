@@ -27,7 +27,7 @@ The full product rules are in [SPEC.md](./SPEC.md).
 - Revisions: mm/in only, collapsible books, upload spinner, text bar across the top, two script fonts, standing or stacked view with alignment, spine text direction, and a print preview of every sheet.
 
 ### M3: Print sheets
-- [x] Admin settings (`/admin/settings`): paper sizes with on/off switches, prices, gap and clearances. 13×19 removed; 12×18 added (the print shop's largest).
+- [x] Admin settings (`/admin/settings`): paper sizes with on/off switches, prices, shipping fee per country (plus optional "everywhere else"), gap and clearances. 13×19 removed; 12×18 added (the print shop's largest).
 - [x] Print sheet preview drawn from the same shape list as the print file (`src/lib/layout/drawing.ts`).
 - [x] Watermarked proof ("Download a proof (PDF)" in the designer, signed-in customers, their own artwork) and clean production file (admins only), both made on the server at true size. The original picture is stored privately in Supabase Storage.
 - [ ] **Done when:** a test print fits a real book. Testing on the owner's Letter printer: switch every size but Letter off in admin settings; a book fits Letter when its height is under 204 mm and 2 × cover + spine is under 267 mm.
@@ -37,7 +37,7 @@ The full product rules are in [SPEC.md](./SPEC.md).
 - "Save my design" (named), warning on unsaved changes, list of saved designs, reopen and edit.
 
 ### M5: Checkout: the first real sale (printed & shipped)
-- Pricing shown everywhere from the one formula (CAD), with flat-rate shipping for now.
+- Pricing shown everywhere from the one formula (CAD), with shipping by country from admin settings. Checkout only accepts addresses in countries we ship to; check the country list against what Stripe accepts.
 - Checkout collects name, phone and shipping address, and has the **agreement checkboxes** (measurements and no refunds, proof approval). Every agreement is saved with time and IP.
 - Stripe Checkout with Radar; a webhook marks the order paid and freezes the prices, design and proof.
 - **Customer emails:** confirmation with the proof, printing, shipped with tracking and the folding video, and the "did it fit?" check-in. All logged on the order.

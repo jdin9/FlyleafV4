@@ -7,17 +7,20 @@
 import { DEFAULT_PAPER_SIZES, type PaperSize } from "./paper";
 import { DEFAULT_PRICE_SETTINGS, type PriceSettings } from "./pricing";
 import { DEFAULT_SETTINGS, type LayoutSettings } from "./settings";
+import { COUNTRY_CODES, DEFAULT_SHIPPING, countryName, type ShippingRate, type ShippingSettings } from "./shipping";
 
 export type SiteSettings = {
   layout: LayoutSettings;
   papers: PaperSize[];
   pricing: PriceSettings;
+  shipping: ShippingSettings;
 };
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   layout: DEFAULT_SETTINGS,
   papers: DEFAULT_PAPER_SIZES,
   pricing: DEFAULT_PRICE_SETTINGS,
+  shipping: DEFAULT_SHIPPING,
 };
 
 /** Allowed range for each layout setting, with the words used in error messages. */
@@ -34,7 +37,6 @@ export const LAYOUT_LIMITS: Record<keyof LayoutSettings, { label: string; min: n
 export const PRICE_LABELS: Record<keyof PriceSettings, string> = {
   baseFeeCents: "Base fee",
   packagingFeeCents: "Packaging",
-  flatShippingCents: "Flat shipping",
 };
 
 const isNumber = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
@@ -79,7 +81,27 @@ export function normalizeSiteSettings(raw: unknown): SiteSettings {
     if (parsed.length > 0) papers = parsed;
   }
 
-  return { layout, papers, pricing };
+  return { layout, papers, pricing, shipping: normalizeShipping(source) };
+}
+
+function normalizeShipping(source: Record<string, unknown>): ShippingSettings {
+  const raw = isObject(source.shipping) ? source.shipping : null;
+  if (!raw) {
+    // Settings saved before shipping went by country had one flat fee: use it for everywhere.
+    const flat = isObject(source.pricing) ? source.pricing.flatShippingCents : undefined;
+    if (!isNumber(flat)) return DEFAULT_SHIPPING;
+    return { rates: [{ country: "CA", cents: Math.round(flat) }], everywhereElseCents: Math.round(flat) };
+  }
+  const seen = new Set<string>();
+  const rates = (Array.isArray(raw.rates) ? raw.rates : []).flatMap((item): ShippingRate[] => {
+    if (!isObject(item) || typeof item.country !== "string" || !isNumber(item.cents)) return [];
+    const country = item.country.toUpperCase();
+    if (!COUNTRY_CODES.includes(country) || seen.has(country)) return [];
+    seen.add(country);
+    return [{ country, cents: Math.round(item.cents) }];
+  });
+  const everywhereElseCents = isNumber(raw.everywhereElseCents) ? Math.round(raw.everywhereElseCents) : null;
+  return { rates, everywhereElseCents };
 }
 
 /** Plain-language problems with settings the admin is about to save. Empty when all is well. */
@@ -95,6 +117,18 @@ export function validateSiteSettings(settings: SiteSettings): string[] {
     const value = settings.pricing[key];
     if (!isNumber(value) || value < 0) problems.push(`${label} can't be negative.`);
   }
+
+  const countries = new Set<string>();
+  for (const rate of settings.shipping.rates) {
+    const name = countryName(rate.country);
+    if (!COUNTRY_CODES.includes(rate.country)) problems.push(`Shipping: choose a country for each row.`);
+    else if (countries.has(rate.country)) problems.push(`Shipping: ${name} is listed twice.`);
+    countries.add(rate.country);
+    if (!isNumber(rate.cents) || rate.cents < 0) problems.push(`Shipping to ${name} can't be negative.`);
+  }
+  const elsewhere = settings.shipping.everywhereElseCents;
+  if (elsewhere !== null && (!isNumber(elsewhere) || elsewhere < 0)) problems.push("Shipping to everywhere else can't be negative.");
+  if (settings.shipping.rates.length === 0 && elsewhere === null) problems.push("Add at least one country to ship to.");
 
   if (settings.papers.length === 0) problems.push("Add at least one paper size.");
   if (!settings.papers.some((paper) => paper.active)) problems.push("Switch on at least one paper size.");
