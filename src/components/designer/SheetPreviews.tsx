@@ -112,7 +112,7 @@ export function SheetPreviews(props: Props) {
                 <span className="text-ash">{choice ? choice.paper.name : "Too big for our paper"}</span>
               </figcaption>
               {choice ? (
-                <Sheet {...props} spine={spine} sheet={layoutSheet(spine, choice, settings)} />
+                <Sheet {...props} spine={spine} sheet={layoutSheet(spine, choice)} />
               ) : (
                 <p className="border border-line bg-night/40 p-4 text-sm text-ash">
                   This cover is bigger than the largest paper we print on. Please check the measurements.

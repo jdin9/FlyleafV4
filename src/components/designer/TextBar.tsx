@@ -23,6 +23,8 @@ type Props = {
   spineMessage: string | null;
   /** Text that no longer fits after the books changed. */
   fitWarnings: string[];
+  /** Text that was made smaller to fit. */
+  shrinkNotes: string[];
   onFontChange: (key: string) => void;
   onTextColorChange: (color: string) => void;
   onTitleTextChange: (text: string) => void;
@@ -168,6 +170,12 @@ export function TextBar(props: Props) {
             {props.spineMode === "custom" ? " Type each book's spine text in its card under “Your books”." : ""}
           </p>
         </div>
+      ) : null}
+
+      {props.shrinkNotes.length > 0 ? (
+        <p className="border-t border-line px-3 py-1.5 text-[11px] text-ash">
+          {props.shrinkNotes.join(" ")} It grows back to the size you chose when there&rsquo;s room.
+        </p>
       ) : null}
 
       {messages.length > 0 || props.fitWarnings.length > 0 ? (

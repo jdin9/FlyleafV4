@@ -21,6 +21,7 @@ import {
   spineTextBox,
   spineTextLine,
   titleCenter,
+  shrinkToFit,
   validateBooks,
   viewArea,
   zoomPlacement,
@@ -165,20 +166,33 @@ export function Designer({ siteSettings }: { siteSettings: SiteSettings }) {
     return { fits: true };
   };
 
+  // Text shrinks itself when the books, font or layout leave less room, and grows back (up to the
+  // chosen size) when there's room again. Only text too long to fit at the smallest size is flagged.
+  const fittedTitleSize = (withFont: CoverFont, withStack: Stack, text = title.text) =>
+    shrinkToFit((size) => titleFit(text, size, withFont, withStack).fits, title.sizeMm, TITLE_SIZE_RANGE_MM.min);
+  const fittedSpineSize = (labels: string[], withFont: CoverFont, withStack: Stack, direction: SpineTextDirection = spineDirection) =>
+    shrinkToFit((size) => spineFit(labels, size, withFont, withStack, direction).fits, spineSizeMm, SPINE_SIZE_RANGE_MM.min);
+  const titleSize = fittedTitleSize(font, stack) ?? TITLE_SIZE_RANGE_MM.min;
+  const spineSize = fittedSpineSize(spineLabels, font, stack) ?? SPINE_SIZE_RANGE_MM.min;
+  const shrinkNotes = [
+    ...(title.text.trim() !== "" && titleSize < title.sizeMm ? ["The title was made smaller to fit these books."] : []),
+    ...(spineLabels.some(Boolean) && spineSize < spineSizeMm ? ["The spine text was made smaller to fit these books."] : []),
+  ];
+
   const fitWarnings: string[] = [];
-  const currentTitleFit = titleFit(title.text, title.sizeMm, font, stack);
+  const currentTitleFit = titleFit(title.text, titleSize, font, stack);
   if (!currentTitleFit.fits) fitWarnings.push(`Title no longer fits: ${currentTitleFit.reason}`);
-  const currentSpineFit = spineFit(spineLabels, spineSizeMm, font, stack);
+  const currentSpineFit = spineFit(spineLabels, spineSize, font, stack);
   if (!currentSpineFit.fits) fitWarnings.push(`Spine text no longer fits. ${currentSpineFit.reason}`);
 
   // Title position: keep the whole block within the band every book shares.
   let titleBlock: TitleBlock | null = null;
   if (title.text.trim() !== "") {
-    const measured = measureTitleMm(title.text, font, title.sizeMm, largeTitleBox(stack).widthMm);
+    const measured = measureTitleMm(title.text, font, titleSize, largeTitleBox(stack).widthMm);
     const lines = measured.lines ?? title.text.split("\n");
     titleBlock = {
       lines,
-      sizeMm: title.sizeMm,
+      sizeMm: titleSize,
       center: titleCenter(stack, measured.lines ? measured.box : { widthMm: 0, heightMm: 0 }, title.positionPct, title.rowAlign),
       widthMm: measured.lines ? measured.box.widthMm : 0,
       align: title.align,
@@ -221,7 +235,7 @@ export function Designer({ siteSettings }: { siteSettings: SiteSettings }) {
   const areaCenter = { xMm: (area.left + area.right) / 2, yMm: (area.bottom + area.top) / 2 };
 
   const changeTitleText = (text: string) => {
-    const fit = titleFit(text, title.sizeMm, font, stack);
+    const fit = titleFit(text, titleSize, font, stack);
     if (fit.fits) {
       setTitle((current) => ({ ...current, text }));
       setTitleMessage(null);
@@ -248,18 +262,21 @@ export function Designer({ siteSettings }: { siteSettings: SiteSettings }) {
 
   const changeFont = (key: string) => {
     const nextFont = fontByKey(key);
-    const titleResult = titleFit(title.text, title.sizeMm, nextFont, stack);
-    const spineResult = spineFit(spineLabels, spineSizeMm, nextFont, stack);
-    if (!titleResult.fits) return setTitleMessage(`${nextFont.label} is wider, so the title wouldn't fit. Make the title smaller first.`);
-    if (!spineResult.fits) return setSpineMessage(`${nextFont.label} is wider, so the spine text wouldn't fit. ${spineResult.reason}`);
+    // A wider font just makes the text a little smaller; refuse only if it can't fit at all.
+    if (fittedTitleSize(nextFont, stack) === null) return setTitleMessage(`${nextFont.label} is too wide for this title, even at the smallest size.`);
+    if (fittedSpineSize(spineLabels, nextFont, stack) === null)
+      return setSpineMessage(`${nextFont.label} is too wide for the spine text, even at the smallest size.`);
     setFontKey(key);
     setTitleMessage(null);
     setSpineMessage(null);
   };
 
   const changeSpineMode = (mode: SpineTextMode) => {
-    const fit = spineFit(labelsFor(mode, books), spineSizeMm, font, stack);
-    if (!fit.fits) return setSpineMessage(fit.reason);
+    const labels = labelsFor(mode, books);
+    if (fittedSpineSize(labels, font, stack) === null) {
+      const fit = spineFit(labels, SPINE_SIZE_RANGE_MM.min, font, stack);
+      return setSpineMessage(fit.fits ? null : fit.reason);
+    }
     setSpineMode(mode);
     setSpineMessage(null);
   };
@@ -267,26 +284,28 @@ export function Designer({ siteSettings }: { siteSettings: SiteSettings }) {
   const changeSpineCustomText = (id: number, text: string) => {
     const nextBooks = books.map((book) => (book.id === id ? { ...book, customText: text } : book));
     const index = books.findIndex((book) => book.id === id);
-    const fit = spineFit(labelsFor(spineMode, nextBooks).map((label, i) => (i === index ? label : "")), spineSizeMm, font, stack);
+    const fit = spineFit(labelsFor(spineMode, nextBooks).map((label, i) => (i === index ? label : "")), spineSize, font, stack);
     if (!fit.fits) return setCustomTextMessage({ id, text: fit.reason.replace(/^Book \d+: /, "") });
     setBooks(nextBooks);
     setCustomTextMessage(null);
   };
 
   const changeSpineDirection = (direction: SpineTextDirection) => {
-    const fit = spineFit(spineLabels, spineSizeMm, font, stack, direction);
-    if (!fit.fits) return setSpineMessage(`That direction doesn't leave enough room. ${fit.reason}`);
+    if (fittedSpineSize(spineLabels, font, stack, direction) === null) {
+      const fit = spineFit(spineLabels, SPINE_SIZE_RANGE_MM.min, font, stack, direction);
+      return setSpineMessage(`That direction doesn't leave enough room. ${fit.fits ? "" : fit.reason}`);
+    }
     setSpineDirection(direction);
     setSpineMessage(null);
   };
 
   const changeArrangement = (next: Arrangement) => {
     const nextStack = computeStack(previewBooks, settings, next);
-    if (!titleFit(title.text, title.sizeMm, font, nextStack).fits) {
+    if (fittedTitleSize(font, nextStack) === null) {
       return setTitleMessage(
         next.orientation === "stacked"
-          ? "The title is too wide to fit across stacked books. Make it smaller or shorter first."
-          : "The title won't fit that way. Make it smaller or shorter first.",
+          ? "The title is too long to fit across stacked books, even at the smallest size. Shorten it first."
+          : "The title won't fit that way, even at the smallest size. Shorten it first.",
       );
     }
     if (next.orientation !== arrangement.orientation) {
@@ -352,7 +371,7 @@ export function Designer({ siteSettings }: { siteSettings: SiteSettings }) {
 
   // All spine text blocks line up on one line; the longest block decides how far it can slide.
   const spineMeasured = spineLabels.map((label, index) =>
-    stack.spines[index] ? measureSpineTextMm(label, font, spineSizeMm, spineDirection, spineSpace(stack.spines[index], stack)) : null,
+    stack.spines[index] ? measureSpineTextMm(label, font, spineSize, spineDirection, spineSpace(stack.spines[index], stack)) : null,
   );
   const longestSpineBlockMm = Math.max(
     0,
@@ -371,7 +390,7 @@ export function Designer({ siteSettings }: { siteSettings: SiteSettings }) {
     spineAlign,
     spineAnchor,
     spineLineMm,
-    spineSizeMm,
+    spineSizeMm: spineSize,
     spineDirection,
   };
 
@@ -380,7 +399,7 @@ export function Designer({ siteSettings }: { siteSettings: SiteSettings }) {
     return {
       title: titleBlock,
       spineLines: sceneProps.spineLines,
-      spineSizeMm,
+      spineSizeMm: spineSize,
       spineDirection,
       spineAlign,
       spineAnchor,
@@ -407,9 +426,10 @@ export function Designer({ siteSettings }: { siteSettings: SiteSettings }) {
           <TextBar
             fontKey={fontKey}
             textColor={textColor}
-            title={title}
+            title={{ ...title, sizeMm: titleSize }}
             spineMode={spineMode}
-            spineSizeMm={spineSizeMm}
+            spineSizeMm={spineSize}
+            shrinkNotes={shrinkNotes}
             spineDirection={spineDirection}
             orientation={arrangement.orientation}
             titleMessage={titleMessage}

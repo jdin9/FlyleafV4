@@ -11,7 +11,7 @@ import { imageRect, type ImageSize, type Placement } from "./artwork";
 import type { LayoutSettings } from "./settings";
 import { coverRegion, pointToView, printedRegion, textRegion, toView, type PlacedSpine, type Product, type Rect, type Stack } from "./stack";
 import { spineTextAngle, type SpineTextAnchor, type SpineTextDirection, type TextAlign } from "./text";
-import type { SheetLayout } from "./paper";
+import { LABEL_PADDING_MM, type SheetLayout } from "./paper";
 
 /** Space between lines of text, as a multiple of the font size. */
 export const LINE_HEIGHT = 1.2;
@@ -24,7 +24,6 @@ export const TEXT_BORDER_INSET_MM = 1;
 export const TEXT_BORDER_WIDTH_MM = 0.5;
 export const FOLD_MARK_COLOR = "#3ecf8e";
 export const FOLD_MARK_WIDTH_MM = 0.6;
-export const LABEL_SIZE_MM = 3.5;
 
 /** A title ready to draw: its lines, size, and centre in view coordinates. */
 export type TitleBlock = {
@@ -179,9 +178,9 @@ function sceneRect(area: Rect): ClipRect {
   return { x: area.left, y: -area.top, width: area.right - area.left, height: area.top - area.bottom };
 }
 
-/** Approximate width of the order label, for the white box behind it. */
-export function labelWidthMm(label: string): number {
-  return label.length * LABEL_SIZE_MM * 0.56;
+/** A generous estimate of the order label's width, for the white box behind it. */
+export function labelWidthMm(label: string, sizeMm: number): number {
+  return label.length * sizeMm * 0.6;
 }
 
 /**
@@ -240,22 +239,22 @@ export function buildSheet(
     mark(x, 0, x, cover.y);
     mark(x, cover.y + cover.heightMm, x, H);
   }
-  for (const y of sheet.foldLinesY) {
-    mark(0, y, cover.x, y);
-    mark(cover.x + cover.widthMm, y, W, y);
-  }
+  // Only the up-and-down marks: if a sheet is trimmed to the book's height, no green should show.
 
-  // Order label, so books can't be mixed up when printing and packing.
-  const { x: lx, y: ly } = sheet.labelAnchor;
-  shapes.push({ kind: "rect", x: lx - 1, y: ly - 1, width: labelWidthMm(options.label) + 2, height: LABEL_SIZE_MM + 2, fill: "#ffffff" });
-  shapes.push({
-    kind: "text",
-    line: { text: options.label, x: lx, y: ly + LABEL_SIZE_MM / 2, sizeMm: LABEL_SIZE_MM, anchor: "start", angle: 0, spine: null },
-    font: "label",
-    color: "#2a1016",
-    transform: null,
-    clip: null,
-  });
+  // Order label, in the top margin only, so books can't be mixed up when printing and packing.
+  if (sheet.label && options.label) {
+    const { x, y, sizeMm } = sheet.label;
+    const pad = LABEL_PADDING_MM;
+    shapes.push({ kind: "rect", x: x - pad, y: y - sizeMm / 2 - pad, width: labelWidthMm(options.label, sizeMm) + 2 * pad, height: sizeMm + 2 * pad, fill: "#ffffff" });
+    shapes.push({
+      kind: "text",
+      line: { text: options.label, x, y, sizeMm, anchor: "start", angle: 0, spine: null },
+      font: "label",
+      color: "#2a1016",
+      transform: null,
+      clip: null,
+    });
+  }
 
   if (options.watermark) {
     shapes.push({

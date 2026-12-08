@@ -138,7 +138,7 @@ export function printSheets(
     if (!choice) return { ok: false, problem: `Book ${spine.index + 1} is too big for any paper size we print on right now.` };
     papers.push(choice.paper.name);
     sheets.push(
-      buildSheet(stack, spine, layoutSheet(spine, choice, settings), settings, sheetDesign, {
+      buildSheet(stack, spine, layoutSheet(spine, choice), settings, sheetDesign, {
         watermark: options.watermark,
         label: options.label(spine.index, stack.spines.length),
       }),

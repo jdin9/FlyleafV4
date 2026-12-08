@@ -47,7 +47,7 @@ function setup(arrangement: Arrangement = { orientation: "standing", align: "rig
   };
   const spine = stack.spines[1];
   const choice = choosePaper(flatCoverSize(spine), DEFAULT_PAPER_SIZES, DEFAULT_SETTINGS)!;
-  const sheet = layoutSheet(spine, choice, DEFAULT_SETTINGS);
+  const sheet = layoutSheet(spine, choice);
   return { stack, spine, sheet, design };
 }
 
@@ -102,6 +102,17 @@ describe("sheet drawing", () => {
     expect(drawing.shapes[0]).toMatchObject({ kind: "rect", fill: "#112233" });
     const image = drawing.shapes.find((shape) => shape.kind === "image");
     expect(image?.kind === "image" && image.clip?.width).toBeCloseTo(wrap.spine.spineMm + 2 * DEFAULT_SETTINGS.spineWrapMm);
+  });
+
+  it("keeps the label in the top margin and draws no sideways fold marks", () => {
+    const { stack, spine, sheet, design } = setup();
+    const drawing = buildSheet(stack, spine, sheet, DEFAULT_SETTINGS, design, { watermark: true, label: "Proof · Book 2 of 4" });
+    const marks = drawing.shapes.filter((shape) => shape.kind === "line" && shape.transform === null);
+    expect(marks.length).toBeGreaterThan(0);
+    for (const mark of marks) if (mark.kind === "line") expect(mark.x1).toBe(mark.x2);
+    const box = drawing.shapes.find((shape) => shape.kind === "rect" && shape.fill === "#ffffff" && shape.y > 0);
+    expect(box?.kind === "rect" && box.y + box.height).toBeLessThanOrEqual(sheet.cover.y);
+    expect(box?.kind === "rect" && box.x).toBeGreaterThan(sheet.cover.x);
   });
 
   it("adds the SAMPLE mark only when asked", () => {

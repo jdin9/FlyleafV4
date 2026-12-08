@@ -165,6 +165,25 @@ export function largestFittingSize(
   return low;
 }
 
+/**
+ * Text shrinks itself to fit: the customer's chosen size if it fits, otherwise the largest size
+ * (in `stepMm` steps, never below `minMm`) that does. Null if even the smallest size doesn't fit.
+ * `fits` must get easier as the size gets smaller.
+ */
+export function shrinkToFit(fits: (sizeMm: number) => boolean, wantedMm: number, minMm: number, stepMm = 0.25): number | null {
+  if (fits(wantedMm)) return wantedMm;
+  if (wantedMm <= minMm || !fits(minMm)) return null;
+  // Search whole steps above the minimum.
+  let low = 0; // fits
+  let high = Math.ceil((wantedMm - minMm) / stepMm); // doesn't fit (or is the wanted size)
+  while (high - low > 1) {
+    const middle = Math.floor((low + high) / 2);
+    if (fits(minMm + middle * stepMm)) low = middle;
+    else high = middle;
+  }
+  return minMm + low * stepMm;
+}
+
 const ROMAN: [number, string][] = [
   [1000, "M"], [900, "CM"], [500, "D"], [400, "CD"], [100, "C"], [90, "XC"],
   [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"],

@@ -7,6 +7,7 @@ import {
   normalizeSiteSettings,
   paperIdFor,
   shippingFor,
+  shrinkToFit,
   validateSiteSettings,
   artworkArea,
   bestDpiFor,
@@ -347,14 +348,25 @@ describe("print sheets", () => {
 
   it("centres the cover and places the green fold lines", () => {
     const choice = choosePaper(flatCoverSize(book), DEFAULT_PAPER_SIZES, settings)!;
-    const sheet = layoutSheet(book, choice, settings);
+    const sheet = layoutSheet(book, choice);
     const left = (431.8 - 340) / 2;
     expect(sheet.cover.x).toBeCloseTo(left);
     expect(sheet.foldLinesX.map((x) => Number(x.toFixed(2)))).toEqual(
       [left, left + 150, left + 190, left + 340].map((x) => Number(x.toFixed(2))),
     );
     expect(sheet.foldLinesY[1] - sheet.foldLinesY[0]).toBeCloseTo(235);
-    expect(sheet.labelAnchor).toEqual({ x: 6, y: 6 });
+    // The label stays in the top margin, clear of the cover.
+    expect(sheet.label).not.toBeNull();
+    expect(sheet.label!.y + sheet.label!.sizeMm / 2 + 0.6).toBeLessThan(sheet.cover.y);
+    expect(sheet.label!.x).toBeGreaterThan(sheet.cover.x);
+  });
+});
+
+describe("shrinking text to fit", () => {
+  it("keeps the chosen size when it fits, and otherwise the largest step that does", () => {
+    expect(shrinkToFit((size) => size <= 10, 8, 2)).toBe(8);
+    expect(shrinkToFit((size) => size <= 6.3, 12, 2)).toBe(6.25);
+    expect(shrinkToFit((size) => size <= 1, 12, 2)).toBeNull();
   });
 });
 
