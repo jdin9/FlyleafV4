@@ -48,7 +48,7 @@ The full product rules are in [SPEC.md](./SPEC.md).
 - [x] Customer: order page with status, price, approved proof and agreements; "My orders" under My account.
 - [ ] **Customer emails:** confirmation with the proof, printing, shipped with tracking and the folding video, and the "did it fit?" check-in. All logged on the order. (Needs the web address and Resend; Stripe sends its own payment receipt meanwhile.)
 - [ ] Admin setting **"Offer PDF downloads" (off by default)**. When it's on, PDF delivery appears at checkout.
-- [ ] **Done when:** the owner buys their own design end to end with a Stripe test card, then with a real card.
+- [ ] **Done when:** the owner buys their own design end to end with a Stripe test card, then with a real card. Test card: ✅ done (paid, webhook delivered, approved, print file, shipped). Real card: after the switch to live keys.
 
 ### M6: Design library and admin authoring
 - Admin: create and edit designs with separate **spine modes** (continuous / same / per book) and **cover modes** (continuous / same / per book). This covers Continuous, Spine and Cover, Collection (continuous spines + different covers), fully individual, and Repeating.
