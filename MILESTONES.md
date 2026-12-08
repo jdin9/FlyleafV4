@@ -38,14 +38,17 @@ The full product rules are in [SPEC.md](./SPEC.md).
 - [x] **Done when:** the owner saves a design, reopens it from My account, and it comes back exactly as saved (picture included). Confirmed by the owner.
 
 ### M5: Checkout: the first real sale (printed & shipped)
-- Pricing shown everywhere from the one formula (CAD), with shipping by country from admin settings. Checkout only accepts addresses in countries we ship to; check the country list against what Stripe accepts.
-- Checkout collects name, phone and shipping address, and has the **agreement checkboxes** (measurements and no refunds, proof approval, and the **copyright promise**, SPEC §3.3). Every agreement is saved with time and IP.
-- **Copyright review:** printed orders start as "Needs review"; the admin approves each proof before printing, or declines with a refund or a switch to PDF (personal use). Protected-names list (admin-editable) shows a "PDF only" note in the designer when a title matches.
-- Stripe Checkout with Radar; a webhook marks the order paid and freezes the prices, design and proof.
-- **Customer emails:** confirmation with the proof, printing, shipped with tracking and the folding video, and the "did it fit?" check-in. All logged on the order.
-- Admin production queue: new → printing → packed → shipped; print file downloads.
-- Admin setting **"Offer PDF downloads" (off by default)**. When it's on, PDF delivery appears at checkout.
-- **Done when:** the owner buys their own design end to end with a Stripe test card, then with a real card.
+- [x] Pricing shown in the designer from the one formula (CAD), with shipping by country from admin settings. The "Ship to" list only offers countries we ship to that Stripe also accepts, and Stripe only takes an address in the chosen country.
+- [x] Checkout collects name, phone and shipping address (on Stripe's page), and has the **agreement checkboxes** (measurements and no refunds, proof approval, and the **copyright promise**, SPEC §3.3), plus the low-resolution and inches ones when they appeared. Every agreement is saved word for word with time, IP and browser. Database: `supabase/migrations/0004_orders.sql`.
+- [x] Each order freezes its design, the admin settings in force, the price, a private copy of the artwork, and the watermarked proof the customer approved.
+- [x] Stripe Checkout; a webhook (`/api/stripe/webhook`) marks the order paid. Signed with `STRIPE_WEBHOOK_SECRET`; unpaid checkouts are cleared when Stripe expires them.
+- [x] **Copyright review:** paid orders start as "Needs review" in **Admin → Orders**; the admin downloads the proof and clicks **Approve for printing**, or **Can't print this · refund** (refunds in full through Stripe).
+- [ ] Protected-names list (admin-editable) shows a "PDF only" note in the designer when a title matches.
+- [x] Admin production queue: new → printing → packed → shipped (tracking number required); print file download per order.
+- [x] Customer: order page with status, price, approved proof and agreements; "My orders" under My account.
+- [ ] **Customer emails:** confirmation with the proof, printing, shipped with tracking and the folding video, and the "did it fit?" check-in. All logged on the order. (Needs the web address and Resend; Stripe sends its own payment receipt meanwhile.)
+- [ ] Admin setting **"Offer PDF downloads" (off by default)**. When it's on, PDF delivery appears at checkout.
+- [ ] **Done when:** the owner buys their own design end to end with a Stripe test card, then with a real card.
 
 ### M6: Design library and admin authoring
 - Admin: create and edit designs with separate **spine modes** (continuous / same / per book) and **cover modes** (continuous / same / per book). This covers Continuous, Spine and Cover, Collection (continuous spines + different covers), fully individual, and Repeating.
@@ -78,7 +81,7 @@ The full product rules are in [SPEC.md](./SPEC.md).
 - [ ] Google sign-in: in Google Cloud → Google Auth Platform → **Branding**, add the logo, home page, privacy and terms links, and the new domain under Authorized domains; add the domain to the web client's JavaScript origins; then **Audience → Publish app**. It's in "Testing" until then, so only listed test users can use Google sign-in.
 - [ ] Optional: a custom Supabase auth domain, so Google's screen says Flyleaf Frames instead of the supabase.co address.
 - [ ] Connect Resend for sign-in and order emails (Supabase's built-in sender is heavily rate-limited).
-- [ ] Switch Stripe from test mode to live keys: a live restricted key and a live webhook (same steps as the test ones), pasted into Vercel in place of the test values, then redeploy.
+- [ ] Switch Stripe from test mode to live keys: a live **restricted** key (permissions: Checkout Sessions write, PaymentIntents read, Refunds write) and a live webhook (same 4 events, Snapshot payloads), pasted into Vercel in place of the test values, then redeploy.
 - [ ] Deploy workflow: stop pushing straight to `main`; use preview branches and merge only after approval (see CLAUDE.md).
 
 ### Later

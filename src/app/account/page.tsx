@@ -3,6 +3,7 @@ import { refresh } from "next/cache";
 import Link from "next/link";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { redirect } from "next/navigation";
+import { ORDER_STATUS_LABELS, formatCad, isOrderStatus, orderLabel } from "@/lib/layout";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
 
 async function signOut() {
@@ -55,6 +56,7 @@ async function AccountDetails() {
         </div>
       </dl>
 
+      <MyOrders />
       <SavedDesigns />
 
       <form action={signOut} className="mt-10">
@@ -116,7 +118,38 @@ async function SavedDesigns() {
           ))}
         </ul>
       )}
-      <p className="mt-6 text-sm text-ash">Your orders will appear here once checkout opens.</p>
+    </section>
+  );
+}
+
+/** The customer's orders, newest first. Checkouts left unpaid and expired aren't shown. */
+async function MyOrders() {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("orders")
+    .select("id, number, status, book_count, product, total_cents, created_at")
+    .neq("status", "cancelled")
+    .order("created_at", { ascending: false })
+    .limit(50);
+  if (error || !data || data.length === 0) return null;
+
+  return (
+    <section className="mt-10">
+      <h2 className="font-display text-2xl">My orders</h2>
+      <ul className="mt-4 divide-y divide-line border border-line bg-coal">
+        {data.map((order) => (
+          <li key={order.id}>
+            <a href={`/orders/${order.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-4 hover:bg-night/40">
+              <span className="font-medium">Order {orderLabel(order.number)}</span>
+              <span className="text-xs text-ash">
+                {order.book_count} {order.book_count === 1 ? "book" : "books"} · {order.product === "spineWrap" ? "Spine wrap" : "Full cover"} ·{" "}
+                {dateFormat.format(new Date(order.created_at))} · {formatCad(order.total_cents)}
+              </span>
+              <span className="ml-auto text-sm text-brass">{isOrderStatus(order.status) ? ORDER_STATUS_LABELS[order.status].customer : order.status}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

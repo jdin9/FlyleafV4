@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getSiteSettings, getViewer } from "@/lib/settings/server";
+import { AdminNav } from "../AdminNav";
 import { SettingsForm } from "./SettingsForm";
 
 export const metadata: Metadata = { title: "Admin settings — Flyleaf Frames" };
@@ -12,6 +13,7 @@ export default function AdminSettingsPage() {
     <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-12">
       <p className="text-xs uppercase tracking-[0.25em] text-brass">Admin</p>
       <h1 className="mt-2 font-display text-3xl tracking-tight">Settings</h1>
+      <AdminNav current="settings" />
       <p className="mt-2 text-sm text-ash">
         Paper sizes, prices and layout rules. Changes apply to the designer and print files as soon as you save.
       </p>

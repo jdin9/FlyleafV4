@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import type { Product } from "@/lib/layout";
+import { AGREEMENT_WORDING, type Product } from "@/lib/layout";
 import { openPicture } from "./artworkStorage";
 import { Spinner } from "./Preview";
 import type { Artwork } from "./types";
@@ -123,7 +123,7 @@ export function ArtworkPanel(props: Props) {
               so it may look blurry. Zoom out or upload a larger image for a sharper print.
             </p>
             <Agreement checked={props.lowResAccepted} onChange={props.onLowResAcceptedChange}>
-              I understand this may print blurry.
+              {AGREEMENT_WORDING.lowres}
             </Agreement>
           </Notice>
         ) : (

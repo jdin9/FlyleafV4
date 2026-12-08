@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { formatLength, fromMm, isValidIsbn13, toMm, type BookIssue, type Orientation, type Unit } from "@/lib/layout";
+import { AGREEMENT_WORDING, formatLength, fromMm, isValidIsbn13, toMm, type BookIssue, type Orientation, type Unit } from "@/lib/layout";
 import type { DesignerBook } from "./types";
 import { Agreement, Notice, Section, Segmented, inputClass, smallButtonClass } from "./ui";
 
@@ -64,8 +64,7 @@ export function BooksPanel(props: Props) {
       {unit === "in" ? (
         <Notice tone="warning">
           <Agreement checked={inchesAccepted} onChange={props.onInchesAcceptedChange}>
-            I understand inches are not a precise unit for book covers. Small rounding errors can make my covers fit
-            badly, and I accept that risk.
+            {AGREEMENT_WORDING.inches}
           </Agreement>
           {!inchesAccepted ? <p className="mt-2 text-xs text-ash">Tick the box to enter sizes in inches, or switch to mm.</p> : null}
         </Notice>

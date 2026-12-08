@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -48,6 +48,7 @@ import {
 import { ArtworkPanel } from "./ArtworkPanel";
 import { downloadPicture, uploadPicture } from "./artworkStorage";
 import { BooksPanel } from "./BooksPanel";
+import { CheckoutPanel } from "./CheckoutPanel";
 import { fontByKey, type CoverFont } from "./fonts";
 import { measureSpineTextMm, measureTitleMm } from "./measure";
 import { Preview } from "./Preview";
@@ -398,36 +399,6 @@ export function Designer({ siteSettings }: { siteSettings: SiteSettings }) {
   ];
   const ready = checklist.every((item) => item.ok);
 
-  const orderSummary = (
-    <div className="border border-line bg-coal/60 p-4">
-      <h2 className="font-display text-lg">Ready to order?</h2>
-      <ul className="mt-3 flex flex-col gap-1 text-sm">
-        {checklist.map((item) => (
-          <li key={item.label} className={item.ok ? "text-bone" : "text-ash"}>
-            <span className={item.ok ? "text-fold" : "text-brass"}>{item.ok ? "✓" : "○"}</span> {item.label}
-          </li>
-        ))}
-      </ul>
-      <button type="button" disabled className="mt-4 w-full bg-brass px-4 py-3 text-night opacity-50">
-        {ready ? "Save & order — coming soon" : "Finish the steps above to order"}
-      </button>
-      <p className="mt-2 text-xs text-ash">Saving and checkout arrive in the next updates.</p>
-      <ProofDownload
-        artwork={artwork}
-        blocked={
-          artwork.isSample
-            ? "Upload your own artwork to download a proof."
-            : issues.length > 0
-              ? "Finish the book measurements to download a proof."
-              : fitWarnings.length > 0
-                ? "Make all the text fit to download a proof."
-                : null
-        }
-        design={printDesign}
-        storeArtwork={storeArtwork}
-      />
-    </div>
-  );
 
   // All spine text blocks line up on one line; the longest block decides how far it can slide.
   const spineMeasured = spineLabels.map((label, index) =>
@@ -509,6 +480,8 @@ export function Designer({ siteSettings }: { siteSettings: SiteSettings }) {
     setSavedKey(designKey);
   }
   const dirty = designKey !== savedKey;
+  /** Set when heading to the payment page: the design is safely in the order, so don't warn. */
+  const leaving = useRef(false);
 
   // Opening a saved design from "My designs" (/designer?design=<id>).
   useEffect(() => {
@@ -558,6 +531,7 @@ export function Designer({ siteSettings }: { siteSettings: SiteSettings }) {
   useEffect(() => {
     if (!dirty) return;
     const beforeUnload = (event: BeforeUnloadEvent) => {
+      if (leaving.current) return;
       event.preventDefault();
       event.returnValue = "";
     };
@@ -599,6 +573,47 @@ export function Designer({ siteSettings }: { siteSettings: SiteSettings }) {
       return { ok: false, message: cause instanceof Error ? cause.message : "We couldn't save your design. Please try again." };
     }
   }
+
+  const orderSummary = (
+    <div className="border border-line bg-coal/60 p-4">
+      <h2 className="font-display text-lg">Ready to order?</h2>
+      <ul className="mt-3 flex flex-col gap-1 text-sm">
+        {checklist.map((item) => (
+          <li key={item.label} className={item.ok ? "text-bone" : "text-ash"}>
+            <span className={item.ok ? "text-fold" : "text-brass"}>{item.ok ? "✓" : "○"}</span> {item.label}
+          </li>
+        ))}
+      </ul>
+      <CheckoutPanel
+        site={siteSettings}
+        books={previewBooks}
+        arrangement={arrangement}
+        ready={ready}
+        designerAgreements={[...(isLowRes ? (["lowres"] as const) : []), ...(unit === "in" ? (["inches"] as const) : [])]}
+        design={printDesign}
+        saved={savedDesign}
+        savedDesignId={current?.id ?? null}
+        storeArtwork={storeArtwork}
+        onLeaving={() => {
+          leaving.current = true;
+        }}
+      />
+      <ProofDownload
+        artwork={artwork}
+        blocked={
+          artwork.isSample
+            ? "Upload your own artwork to download a proof."
+            : issues.length > 0
+              ? "Finish the book measurements to download a proof."
+              : fitWarnings.length > 0
+                ? "Make all the text fit to download a proof."
+                : null
+        }
+        design={printDesign}
+        storeArtwork={storeArtwork}
+      />
+    </div>
+  );
 
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-6 lg:px-6">

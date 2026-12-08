@@ -15,7 +15,7 @@ export async function SiteHeader() {
             Designer
           </Link>
           {user?.isAdmin ? (
-            <Link href="/admin/settings" className="text-ash hover:text-bone">
+            <Link href="/admin/orders" className="text-ash hover:text-bone">
               Admin
             </Link>
           ) : null}
