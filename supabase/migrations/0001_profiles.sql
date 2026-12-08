@@ -1,6 +1,6 @@
 -- Flyleaf V4 · Milestone 0
 -- One profile per signed-in person. Created automatically when someone signs up.
--- Run this once in Supabase: SQL Editor → New query → paste → Run.
+-- Run this once in Supabase: SQL Editor → New query → paste → Run. Safe to run again.
 
 create table if not exists public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
@@ -44,3 +44,8 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
+
+-- Give a profile to anyone who signed up before this table existed.
+insert into public.profiles (id, email, full_name)
+select id, email, raw_user_meta_data ->> 'full_name' from auth.users
+on conflict (id) do nothing;
