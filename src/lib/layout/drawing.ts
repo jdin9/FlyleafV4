@@ -22,6 +22,8 @@ export const SPINE_EDGE_MM = 1;
 /** The text border sits this far inside the edge of the text area, so it never lands on a cut edge. */
 export const TEXT_BORDER_INSET_MM = 1;
 export const TEXT_BORDER_WIDTH_MM = 0.5;
+/** Far enough past a book's covers to be off any sheet, so a full cover's picture runs off the paper's sides. */
+const OFF_THE_PAPER_MM = 2000;
 export const FOLD_MARK_COLOR = "#3ecf8e";
 export const FOLD_MARK_WIDTH_MM = 0.6;
 
@@ -201,8 +203,7 @@ export function buildSheet(
   const transform = sheetTransform(stack, spine, sheet);
   const shapes: SheetShape[] = [];
 
-  // Full covers: leftover paper is white and the picture runs out to the paper's edges. Spine wraps:
-  // the picture covers the spine and 2 cm each side; the rest is the cover colour.
+  // Full covers: paper the picture doesn't cover stays white. Spine wraps: the cover colour.
   shapes.push({ kind: "rect", x: 0, y: 0, width: W, height: H, fill: design.product === "fullCover" ? "#ffffff" : design.coverColor });
 
   // Fold marks in the margins (the cover edges and both sides of the spine), drawn under the picture
@@ -217,7 +218,14 @@ export function buildSheet(
   }
 
   const art = imageRect(design.placement, design.image);
-  const wrapArea = toView(printedRegion(spine, "spineWrap", settings), orientation);
+  // Full covers: the picture runs off the left and right edges of the paper (past the covers), but
+  // stops at the top and bottom of the book, leaving a white strip there for the fold marks.
+  // Spine wraps: the picture covers the spine and 2 cm each side.
+  const region = coverRegion(spine);
+  const pictureArea =
+    design.product === "fullCover"
+      ? toView({ ...region, left: region.left - OFF_THE_PAPER_MM, right: region.right + OFF_THE_PAPER_MM }, orientation)
+      : toView(printedRegion(spine, "spineWrap", settings), orientation);
   shapes.push({
     kind: "image",
     x: art.left,
@@ -225,7 +233,7 @@ export function buildSheet(
     width: art.right - art.left,
     height: art.top - art.bottom,
     transform,
-    clip: design.product === "fullCover" ? null : sceneRect(wrapArea),
+    clip: sceneRect(pictureArea),
   });
 
   // The title carries on 2 cm past the spine onto both covers; each sheet has only its own spine text.
@@ -239,9 +247,8 @@ export function buildSheet(
   }
 
   if (design.textBorder) {
-    // The border runs the full length of the picture: up the books, then on past them to the
-    // picture's ends (the paper's edge, where the picture runs off it).
-    const picture = design.product === "fullCover" ? art : wrapArea;
+    // The border runs the full length of the picture, from its bottom edge to its top edge.
+    const picture = pictureArea;
     const [from, to] = orientation === "standing" ? [picture.bottom, picture.top] : [-picture.right, -picture.left];
     for (const x of [area.left + inset, area.right - inset]) {
       const a = pointToView({ xMm: x, yMm: from }, orientation);

@@ -113,12 +113,14 @@ describe("sheet drawing", () => {
     }
   });
 
-  it("lets a full cover's picture run to the paper's edges, and clips a spine wrap's", () => {
+  it("runs a full cover's picture off the paper's sides but stops it at the book's top and bottom, and clips a spine wrap's", () => {
     const full = setup();
     const fullImage = buildSheet(full.stack, full.spine, full.sheet, DEFAULT_SETTINGS, full.design, { watermark: false, label: "" }).shapes.find(
       (shape) => shape.kind === "image",
     );
-    expect(fullImage?.kind === "image" && fullImage.clip).toBeNull();
+    if (fullImage?.kind !== "image" || !fullImage.clip) throw new Error("full cover picture should be clipped");
+    expect(fullImage.clip.height).toBeCloseTo(full.spine.heightMm);
+    expect(fullImage.clip.width).toBeGreaterThan(full.sheet.sheetWidthMm);
 
     const wrap = setup(undefined, "spineWrap");
     const drawing = buildSheet(wrap.stack, wrap.spine, wrap.sheet, DEFAULT_SETTINGS, wrap.design, { watermark: false, label: "" });
