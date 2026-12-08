@@ -64,6 +64,28 @@ How printed orders are fulfilled (printed and shipped by the owner, or handed to
 
 - the order goes into the admin production queue
 - shipping is a fee per country the admin sets, plus an optional fee for everywhere else (off = we don't ship there)
+### 3.3 Copyright and trademarks: what we print
+
+**The rule:** Flyleaf prints covers for any book, but it won't print someone else's copyrighted or trademarked work.
+
+| On the cover | Printed & shipped | PDF download (personal use only) |
+|---|---|---|
+| Customer's own photo or art, or a generic picture (a castle, a forest, a pattern) | ✅ on any book or series | ✅ |
+| Numbers, Roman numerals, the customer's own words | ✅ on any book or series | ✅ |
+| **Titles of books still under copyright** (e.g. *Harry Potter and…*) | ❌ | ✅ personal use only |
+| **Titles of public-domain books** (e.g. *Frankenstein*, *Pride and Prejudice*) | ✅ | ✅ |
+| **Copyrighted or trademarked images**: film stills, screenshots, official cover art, logos, characters (e.g. a screenshot of Hogwarts) | ❌ | ✅ personal use only |
+
+Example: a picture of a castle with Roman numerals on a Harry Potter set is fine to print. A screenshot of Hogwarts, or the words "Harry Potter" on the spines, is not.
+
+**How it's enforced** (no automatic check can judge this reliably, so it's layered):
+
+1. **Customer promise at checkout** (saved as an agreement, §2.1): *"My design doesn't use anyone else's copyrighted or trademarked images, logos or characters. If it uses a copyrighted book title, I'll order it as a PDF for personal use only."*
+2. **Admin approval before printing:** every printed order waits in the queue as **"Needs review"** until the admin looks at the proof and clicks **Approve for printing** or **Can't print this**. Declining offers the customer a refund, or a switch to the PDF download where allowed.
+3. **A warning while designing:** titles typed into the designer are checked against a short, admin-editable **list of protected names** (e.g. Harry Potter, Hogwarts, Marvel, Disney). A match shows a friendly note that the design can only be ordered as a PDF for personal use. This is a nudge, not a guarantee: step 2 is the real check.
+4. **Terms of service** spell out the rule, that refusals are refunded, and that customers are responsible for what they upload.
+
+Whether a title is public domain depends on the author's death date (in Canada, generally 70 years after the author died). The admin decides during review; a list of approved public-domain titles can come later.
 
 ---
 
@@ -317,3 +339,4 @@ Customers can reply to any email, and replies reach the owner.
 | 5 | Shipping / fulfilment | **Open.** The owner may hand printing and shipping to a print shop. Fee per country until decided. |
 | 6 | Refunds for wrong measurements | **No refunds.** Customers agree to this at checkout. |
 | 7 | Videos | The **owner records** a how-to-measure video and a how-to-fold video |
+| 8 | Copyright and trademarks | **Printed:** only public-domain titles and images the customer owns or that are generic. **Copyrighted titles or images:** PDF download for personal use only. Enforced by a checkout promise, admin approval of every printed order, a protected-names warning, and the terms (§3.3). Get a quick legal check before launch, since even PDFs of protected material carry some risk. |

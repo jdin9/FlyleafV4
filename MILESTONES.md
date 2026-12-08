@@ -39,7 +39,8 @@ The full product rules are in [SPEC.md](./SPEC.md).
 
 ### M5: Checkout: the first real sale (printed & shipped)
 - Pricing shown everywhere from the one formula (CAD), with shipping by country from admin settings. Checkout only accepts addresses in countries we ship to; check the country list against what Stripe accepts.
-- Checkout collects name, phone and shipping address, and has the **agreement checkboxes** (measurements and no refunds, proof approval). Every agreement is saved with time and IP.
+- Checkout collects name, phone and shipping address, and has the **agreement checkboxes** (measurements and no refunds, proof approval, and the **copyright promise**, SPEC §3.3). Every agreement is saved with time and IP.
+- **Copyright review:** printed orders start as "Needs review"; the admin approves each proof before printing, or declines with a refund or a switch to PDF (personal use). Protected-names list (admin-editable) shows a "PDF only" note in the designer when a title matches.
 - Stripe Checkout with Radar; a webhook marks the order paid and freezes the prices, design and proof.
 - **Customer emails:** confirmation with the proof, printing, shipped with tracking and the folding video, and the "did it fit?" check-in. All logged on the order.
 - Admin production queue: new → printing → packed → shipped; print file downloads.
@@ -72,7 +73,8 @@ The full product rules are in [SPEC.md](./SPEC.md).
 ### Before launch: checklist (must all be done before going public)
 - [ ] Buy the Flyleaf Frames web address (e.g. flyleafframes.com) and connect it in Vercel → Settings → Domains.
 - [ ] Update Supabase → Authentication → URL Configuration: Site URL and Redirect URLs use the new address.
-- [ ] Add **Privacy policy** and **Terms of service** pages to the site. Terms include the no-refunds-for-customer-measurements rule.
+- [ ] Add **Privacy policy** and **Terms of service** pages to the site. Terms include the no-refunds-for-customer-measurements rule and the copyright and trademark rule (SPEC §3.3).
+- [ ] Quick check with a lawyer on the copyright rule, especially selling PDFs that use copyrighted titles or images, even for personal use.
 - [ ] Google sign-in: in Google Cloud → Google Auth Platform → **Branding**, add the logo, home page, privacy and terms links, and the new domain under Authorized domains; add the domain to the web client's JavaScript origins; then **Audience → Publish app**. It's in "Testing" until then, so only listed test users can use Google sign-in.
 - [ ] Optional: a custom Supabase auth domain, so Google's screen says Flyleaf Frames instead of the supabase.co address.
 - [ ] Connect Resend for sign-in and order emails (Supabase's built-in sender is heavily rate-limited).
