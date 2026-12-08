@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import type { Product } from "@/lib/layout";
+import { openPicture } from "./artworkStorage";
 import { Spinner } from "./Preview";
 import type { Artwork } from "./types";
 import { Agreement, Notice, Section, smallButtonClass } from "./ui";
@@ -38,22 +39,9 @@ export function ArtworkPanel(props: Props) {
     props.onLoadingChange(true);
     // Let the spinner paint before the browser gets busy decoding a big photo.
     await new Promise((resolve) => setTimeout(resolve, 30));
-    const url = URL.createObjectURL(file);
     try {
-      const image = new Image();
-      image.src = url;
-      await image.decode();
-      const previewUrl = await makeScreenCopy(image);
-      props.onArtworkChange({
-        url,
-        previewUrl,
-        widthPx: image.naturalWidth,
-        heightPx: image.naturalHeight,
-        name: file.name,
-        isSample: false,
-      });
+      props.onArtworkChange(await openPicture(file, file.name));
     } catch {
-      URL.revokeObjectURL(url);
       setUploadError("That image couldn't be opened. Please try another file.");
     } finally {
       props.onLoadingChange(false);
@@ -145,27 +133,4 @@ export function ArtworkPanel(props: Props) {
 
     </Section>
   );
-}
-
-/** Largest side, in pixels, of the copy used on screen. The original is kept for printing. */
-const SCREEN_COPY_MAX_PX = 2400;
-
-/**
- * Makes a smaller copy of a big photo for the preview, so dragging and zooming stay smooth.
- * Small images are used as they are.
- */
-async function makeScreenCopy(image: HTMLImageElement): Promise<string> {
-  const scale = SCREEN_COPY_MAX_PX / Math.max(image.naturalWidth, image.naturalHeight);
-  if (scale >= 1) return image.src;
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(image.naturalWidth * scale);
-  canvas.height = Math.round(image.naturalHeight * scale);
-  const context = canvas.getContext("2d");
-  if (!context) return image.src;
-  context.fillStyle = "#ffffff"; // transparent parts of a PNG print as white paper
-  context.fillRect(0, 0, canvas.width, canvas.height);
-  context.imageSmoothingQuality = "high";
-  context.drawImage(image, 0, 0, canvas.width, canvas.height);
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9));
-  return blob ? URL.createObjectURL(blob) : image.src;
 }

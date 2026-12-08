@@ -33,8 +33,9 @@ The full product rules are in [SPEC.md](./SPEC.md).
 - [ ] **Done when:** a test print fits a real book. Testing on the owner's Letter printer: switch every size but Letter off in admin settings; a book fits Letter when its height is under 204 mm and 2 × cover + spine is under 267 mm.
 
 ### M4: Verified accounts and saved designs
-- Sign-in required, and checkout blocked until the email is verified.
-- "Save my design" (named), warning on unsaved changes, list of saved designs, reopen and edit.
+- [x] Sign-in required to save, open saved designs or download proofs. Sign-in is by emailed link or Google, so every account's email is verified. (Checkout itself arrives in M5 and checks this again.)
+- [x] "Save my design" (named), "Save as new", warning on unsaved changes (closing the tab, reloading, or following a link), list of saved designs under My account with Open and Delete. Database: `supabase/migrations/0003_saved_designs.sql`.
+- [ ] **Done when:** the owner saves a design, reopens it from My account, and it comes back exactly as saved (picture included).
 
 ### M5: Checkout: the first real sale (printed & shipped)
 - Pricing shown everywhere from the one formula (CAD), with shipping by country from admin settings. Checkout only accepts addresses in countries we ship to; check the country list against what Stripe accepts.

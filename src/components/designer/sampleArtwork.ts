@@ -37,4 +37,5 @@ export const SAMPLE_ARTWORK: Artwork = {
   heightPx: HEIGHT,
   name: "Sample artwork",
   isSample: true,
+  storagePath: null,
 };

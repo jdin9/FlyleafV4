@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import type { PrintDesign } from "@/lib/layout";
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -13,17 +14,17 @@ type Props = {
   blocked: string | null;
   /** The design as the print file needs it, given where the artwork is stored. */
   design: (artworkPath: string) => PrintDesign;
+  /** Uploads the original picture if it isn't stored yet, and says where it is. */
+  storeArtwork: (supabase: SupabaseClient, userId: string) => Promise<string>;
 };
 
 /**
- * Makes a proof PDF of the print sheets: uploads the original picture to the customer's private
- * storage (once per picture), then asks the server to draw the sheets at true size.
+ * Makes a proof PDF of the print sheets: makes sure the original picture is in the customer's
+ * private storage, then asks the server to draw the sheets at true size.
  */
-export function ProofDownload({ artwork, blocked, design }: Props) {
+export function ProofDownload({ artwork, blocked, design, storeArtwork }: Props) {
   const [status, setStatus] = useState<"idle" | "uploading" | "making">("idle");
   const [message, setMessage] = useState<{ text: string; signIn?: boolean } | null>(null);
-  // The stored copy of each picture this visit, so it's only uploaded once.
-  const uploaded = useRef(new Map<string, string>());
 
   if (!isSupabaseConfigured) return null;
 
@@ -36,18 +37,9 @@ export function ProofDownload({ artwork, blocked, design }: Props) {
       return;
     }
 
-    let path = uploaded.current.get(artwork.url);
     try {
-      if (!path) {
-        setStatus("uploading");
-        const original = await (await fetch(artwork.url)).blob();
-        const extension = original.type === "image/png" ? "png" : "jpg";
-        const newPath = `${data.user.id}/${crypto.randomUUID()}.${extension}`;
-        const { error } = await supabase.storage.from("artwork").upload(newPath, original, { contentType: original.type });
-        if (error) throw new Error("We couldn't upload your picture. Please check your connection and try again.");
-        uploaded.current.set(artwork.url, newPath);
-        path = newPath;
-      }
+      if (!artwork.storagePath) setStatus("uploading");
+      const path = await storeArtwork(supabase, data.user.id);
 
       setStatus("making");
       const response = await fetch("/api/print", {

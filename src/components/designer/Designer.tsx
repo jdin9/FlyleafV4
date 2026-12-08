@@ -1,8 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { createClient } from "@/lib/supabase/client";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 import {
-  DEFAULT_ARRANGEMENT,
+  DEFAULT_SAVED_DESIGN,
   SPINE_EDGE_MM,
   SPINE_TEXT_INSET_MM,
   checkLargeTitleLength,
@@ -22,6 +25,7 @@ import {
   spineTextLine,
   titleCenter,
   shrinkToFit,
+  readSavedDesign,
   validateBooks,
   viewArea,
   zoomPlacement,
@@ -30,6 +34,7 @@ import {
   type Book,
   type PlacedSpine,
   type PrintDesign,
+  type SavedDesign,
   type Placement,
   type Product,
   type SpineTextDirection,
@@ -41,11 +46,13 @@ import {
   type Unit,
 } from "@/lib/layout";
 import { ArtworkPanel } from "./ArtworkPanel";
+import { downloadPicture, uploadPicture } from "./artworkStorage";
 import { BooksPanel } from "./BooksPanel";
 import { fontByKey, type CoverFont } from "./fonts";
 import { measureSpineTextMm, measureTitleMm } from "./measure";
 import { Preview } from "./Preview";
 import { ProofDownload } from "./ProofDownload";
+import { SaveBar, type SaveResult } from "./SaveBar";
 import { SAMPLE_ARTWORK } from "./sampleArtwork";
 import { SheetPreviews } from "./SheetPreviews";
 import { SPINE_SIZE_RANGE_MM, TITLE_SIZE_RANGE_MM, TextBar } from "./TextBar";
@@ -57,38 +64,43 @@ import { Segmented } from "./ui";
 const FALLBACK_BOOK: Book = { heightMm: 235, spineMm: 30, coverMm: 150 };
 
 let nextBookId = 1;
-function makeBook(spineMm: number, heightMm = 235, coverMm = 150): DesignerBook {
-  return { id: nextBookId++, heightMm, spineMm, coverMm, isbn: "", customText: "" };
+function makeBook(spineMm: number, heightMm = 235, coverMm = 150, isbn = "", customText = ""): DesignerBook {
+  return { id: nextBookId++, heightMm, spineMm, coverMm, isbn, customText };
 }
 
-/** Starts with the stakeholder's sample set so there's something to play with straight away. */
-const STARTING_BOOKS = [42.5, 40, 47.5, 22.5].map((spine) => makeBook(spine));
+/** A new design starts as the stakeholder's sample set, so there's something to play with straight away. */
+const START = DEFAULT_SAVED_DESIGN;
+const STARTING_BOOKS = START.books.map((book) => makeBook(book.spineMm, book.heightMm, book.coverMm));
 
 /** `siteSettings` are the admin's paper sizes, prices and layout rules, read on the server. */
 export function Designer({ siteSettings }: { siteSettings: SiteSettings }) {
   const settings = siteSettings.layout;
-  const [unit, setUnit] = useState<Unit>("mm");
-  const [inchesAccepted, setInchesAccepted] = useState(false);
+  const [unit, setUnit] = useState<Unit>(START.unit);
+  const [inchesAccepted, setInchesAccepted] = useState(START.inchesAccepted);
   const [books, setBooks] = useState<DesignerBook[]>(STARTING_BOOKS);
-  const [product, setProduct] = useState<Product>("fullCover");
+  const [product, setProduct] = useState<Product>(START.product);
   const [artwork, setArtwork] = useState<Artwork>(SAMPLE_ARTWORK);
   const [rawPlacement, setRawPlacement] = useState<Placement | null>(null);
-  const [lowResAccepted, setLowResAccepted] = useState(false);
+  const [lowResAccepted, setLowResAccepted] = useState(START.lowResAccepted);
   const [spineWrapDismissed, setSpineWrapDismissed] = useState(false);
-  const [fontKey, setFontKey] = useState("playfair");
-  const [textColor, setTextColor] = useState("#f3e8de");
-  const [title, setTitle] = useState<TitleSettings>({ text: "", sizeMm: 12, positionPct: 55, align: "center", rowAlign: "center" });
-  const [spineMode, setSpineMode] = useState<SpineTextMode>("roman");
-  const [spineSizeMm, setSpineSizeMm] = useState(7);
-  const [spineDirection, setSpineDirection] = useState<SpineTextDirection>("down");
-  const [spineAlign, setSpineAlign] = useState<TextAlign>("center");
-  const [arrangement, setArrangement] = useState<Arrangement>(DEFAULT_ARRANGEMENT);
+  const [fontKey, setFontKey] = useState(START.fontKey);
+  const [textColor, setTextColor] = useState(START.textColor);
+  const [title, setTitle] = useState<TitleSettings>(START.title);
+  const [spineMode, setSpineMode] = useState<SpineTextMode>(START.spine.mode);
+  const [spineSizeMm, setSpineSizeMm] = useState(START.spine.sizeMm);
+  const [spineDirection, setSpineDirection] = useState<SpineTextDirection>(START.spine.direction);
+  const [spineAlign, setSpineAlign] = useState<TextAlign>(START.spine.align);
+  const [arrangement, setArrangement] = useState<Arrangement>(START.arrangement);
   const [uploading, setUploading] = useState(false);
-  const [textBorder, setTextBorder] = useState(true);
-  const [borderColor, setBorderColor] = useState("#d6ad6b");
-  const [coverColor, setCoverColor] = useState("#3a1420");
-  const [spineAnchor, setSpineAnchor] = useState<SpineTextAnchor>("bottom");
-  const [spinePositionPct, setSpinePositionPct] = useState(0);
+  const [textBorder, setTextBorder] = useState(START.textBorder);
+  const [borderColor, setBorderColor] = useState(START.borderColor);
+  const [coverColor, setCoverColor] = useState(START.coverColor);
+  const [spineAnchor, setSpineAnchor] = useState<SpineTextAnchor>(START.spine.anchor);
+  const [spinePositionPct, setSpinePositionPct] = useState(START.spine.positionPct);
+  // The saved design being edited (null = new), and opening one from "My designs".
+  const [current, setCurrent] = useState<{ id: string; name: string } | null>(null);
+  const [opening, setOpening] = useState(false);
+  const [openError, setOpenError] = useState<string | null>(null);
   const [customTextMessage, setCustomTextMessage] = useState<{ id: number; text: string } | null>(null);
   const [titleMessage, setTitleMessage] = useState<string | null>(null);
   const [spineMessage, setSpineMessage] = useState<string | null>(null);
@@ -232,6 +244,48 @@ export function Designer({ siteSettings }: { siteSettings: SiteSettings }) {
     setSpineWrapDismissed(false);
   };
 
+  /** Applies a saved design to every control. `picture` is its reopened artwork, or null for the sample. */
+  const applySaved = (saved: SavedDesign, picture: Artwork | null) => {
+    if (!artwork.isSample) {
+      URL.revokeObjectURL(artwork.url);
+      if (artwork.previewUrl !== artwork.url) URL.revokeObjectURL(artwork.previewUrl);
+    }
+    setUnit(saved.unit);
+    setInchesAccepted(saved.inchesAccepted);
+    setBooks(saved.books.map((book) => makeBook(book.spineMm, book.heightMm, book.coverMm, book.isbn, book.customText)));
+    setProduct(saved.product);
+    setArrangement(saved.arrangement);
+    setArtwork(picture ?? SAMPLE_ARTWORK);
+    setRawPlacement(picture ? saved.placement : null);
+    setLowResAccepted(saved.lowResAccepted);
+    setSpineWrapDismissed(false);
+    setFontKey(fontByKey(saved.fontKey).key);
+    setTextColor(saved.textColor);
+    setTitle(saved.title);
+    setSpineMode(saved.spine.mode);
+    setSpineSizeMm(saved.spine.sizeMm);
+    setSpineDirection(saved.spine.direction);
+    setSpineAlign(saved.spine.align);
+    setSpineAnchor(saved.spine.anchor);
+    setSpinePositionPct(saved.spine.positionPct);
+    setTextBorder(saved.textBorder);
+    setBorderColor(saved.borderColor);
+    setCoverColor(saved.coverColor);
+    setTitleMessage(null);
+    setSpineMessage(null);
+    setCustomTextMessage(null);
+    setMarkClean(true);
+  };
+
+  /** Uploads the original picture to the customer's storage if it isn't there yet, and says where it is. */
+  const storeArtwork = async (supabase: SupabaseClient, userId: string): Promise<string> => {
+    if (artwork.storagePath) return artwork.storagePath;
+    const path = await uploadPicture(supabase, userId, artwork);
+    const url = artwork.url;
+    setArtwork((now) => (now.url === url ? { ...now, storagePath: path } : now));
+    return path;
+  };
+
   const areaCenter = { xMm: (area.left + area.right) / 2, yMm: (area.bottom + area.top) / 2 };
 
   const changeTitleText = (text: string) => {
@@ -370,6 +424,7 @@ export function Designer({ siteSettings }: { siteSettings: SiteSettings }) {
                 : null
         }
         design={printDesign}
+        storeArtwork={storeArtwork}
       />
     </div>
   );
@@ -423,8 +478,131 @@ export function Designer({ siteSettings }: { siteSettings: SiteSettings }) {
     };
   }
 
+  // --- Saving --------------------------------------------------------------------------------------
+  /** Everything on screen as a saved design. The picture's storage path is filled in when saving. */
+  const savedDesign: SavedDesign = {
+    version: START.version,
+    unit,
+    inchesAccepted,
+    books: books.map(({ heightMm, spineMm, coverMm, isbn, customText }) => ({ heightMm, spineMm, coverMm, isbn, customText })),
+    product,
+    arrangement,
+    artwork: artwork.isSample ? null : { path: artwork.storagePath ?? "", name: artwork.name, widthPx: artwork.widthPx, heightPx: artwork.heightPx },
+    placement: artwork.isSample ? null : placement,
+    lowResAccepted,
+    fontKey,
+    textColor,
+    title,
+    spine: { mode: spineMode, sizeMm: spineSizeMm, direction: spineDirection, align: spineAlign, anchor: spineAnchor, positionPct: spinePositionPct },
+    textBorder,
+    borderColor,
+    coverColor,
+  };
+  // Compared with the last save to spot unsaved changes. The picture is compared by the file open on
+  // screen, so uploading it for a proof doesn't count as a change.
+  const designKey = JSON.stringify({ ...savedDesign, artwork: artwork.isSample ? null : artwork.url });
+  const [savedKey, setSavedKey] = useState(designKey);
+  const [markClean, setMarkClean] = useState(false);
+  if (markClean) {
+    // Just opened a design: what's on screen now is what's saved.
+    setMarkClean(false);
+    setSavedKey(designKey);
+  }
+  const dirty = designKey !== savedKey;
+
+  // Opening a saved design from "My designs" (/designer?design=<id>).
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("design");
+    if (!id || !isSupabaseConfigured) return;
+    let cancelled = false;
+    (async () => {
+      await Promise.resolve();
+      if (cancelled) return;
+      setOpening(true);
+      setOpenError(null);
+      try {
+        const supabase = createClient();
+        const { data, error } = await supabase.from("saved_designs").select("id, name, design").eq("id", id).maybeSingle();
+        if (error || !data) {
+          const { data: user } = await supabase.auth.getUser();
+          throw new Error(user.user ? "We couldn't find that design. It may have been deleted." : "Sign in to open your saved design.");
+        }
+        const saved = readSavedDesign(data.design);
+        let picture: Artwork | null = null;
+        let pictureProblem: string | null = null;
+        if (saved.artwork) {
+          try {
+            picture = await downloadPicture(supabase, saved.artwork);
+          } catch (cause) {
+            pictureProblem = cause instanceof Error ? cause.message : "We couldn't open this design's picture.";
+          }
+        }
+        if (cancelled) return;
+        applySaved(saved, picture);
+        setCurrent({ id: data.id, name: data.name });
+        setOpenError(pictureProblem);
+      } catch (cause) {
+        if (!cancelled) setOpenError(cause instanceof Error ? cause.message : "We couldn't open that design.");
+      } finally {
+        if (!cancelled) setOpening(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // Runs once, when the designer opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Warn before leaving with unsaved changes: closing the tab, reloading, or following a link.
+  useEffect(() => {
+    if (!dirty) return;
+    const beforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    const linkClick = (event: MouseEvent) => {
+      const link = (event.target as Element | null)?.closest?.("a[href]");
+      if (!link || link.getAttribute("target") === "_blank" || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (!window.confirm("You have unsaved changes to this design. Leave without saving?")) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+    window.addEventListener("beforeunload", beforeUnload);
+    document.addEventListener("click", linkClick, true);
+    return () => {
+      window.removeEventListener("beforeunload", beforeUnload);
+      document.removeEventListener("click", linkClick, true);
+    };
+  }, [dirty]);
+
+  async function saveDesign(name: string, asNew: boolean): Promise<SaveResult> {
+    const supabase = createClient();
+    const { data: user } = await supabase.auth.getUser();
+    if (!user.user) return { ok: false, signIn: true, message: "Sign in to save your design." };
+    const keyAtSave = designKey;
+    try {
+      const path = artwork.isSample ? null : await storeArtwork(supabase, user.user.id);
+      const design: SavedDesign = { ...savedDesign, artwork: savedDesign.artwork && path ? { ...savedDesign.artwork, path } : null };
+      const row = { name, design, book_count: books.length, product };
+      const result =
+        current && !asNew
+          ? await supabase.from("saved_designs").update(row).eq("id", current.id).select("id").single()
+          : await supabase.from("saved_designs").insert(row).select("id").single();
+      if (result.error || !result.data) throw new Error("We couldn't save your design. Please try again.");
+      setCurrent({ id: result.data.id, name });
+      setSavedKey(keyAtSave);
+      window.history.replaceState(null, "", `/designer?design=${result.data.id}`);
+      return { ok: true };
+    } catch (cause) {
+      return { ok: false, message: cause instanceof Error ? cause.message : "We couldn't save your design. Please try again." };
+    }
+  }
+
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-6 lg:px-6">
+      <SaveBar current={current} dirty={dirty} loading={opening} loadError={openError} onSave={saveDesign} />
       {/* Its own box, so the sticky preview can't slide over the print preview below. */}
       <div className="grid gap-6 lg:grid-cols-[380px_minmax(0,1fr)]">
         <div className="flex flex-col gap-3 lg:sticky lg:top-4 lg:col-start-2 lg:row-start-1 lg:self-start">

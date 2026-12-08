@@ -11,3 +11,4 @@ export * from "./shipping";
 export * from "./siteSettings";
 export * from "./drawing";
 export * from "./printDesign";
+export * from "./savedDesign";

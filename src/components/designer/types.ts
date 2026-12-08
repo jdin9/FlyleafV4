@@ -17,6 +17,8 @@ export type Artwork = {
   name: string;
   /** The built-in sample: print-quality checks don't apply. */
   isSample: boolean;
+  /** Where the original is kept in the customer's storage, once it has been uploaded. */
+  storagePath: string | null;
 };
 
 export type TitleSettings = {

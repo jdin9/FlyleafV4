@@ -1,4 +1,7 @@
 import { Suspense } from "react";
+import { refresh } from "next/cache";
+import Link from "next/link";
+import { ConfirmButton } from "@/components/ConfirmButton";
 import { redirect } from "next/navigation";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
 
@@ -7,6 +10,16 @@ async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();
   redirect("/");
+}
+
+async function deleteDesign(formData: FormData) {
+  "use server";
+  const id = formData.get("id");
+  if (typeof id !== "string") return;
+  // Row-level security only lets people delete their own designs.
+  const supabase = await createClient();
+  await supabase.from("saved_designs").delete().eq("id", id);
+  refresh();
 }
 
 export default function AccountPage() {
@@ -42,7 +55,7 @@ async function AccountDetails() {
         </div>
       </dl>
 
-      <p className="mt-6 text-sm text-ash">Saved designs and orders will appear here in a later update.</p>
+      <SavedDesigns />
 
       <form action={signOut} className="mt-10">
         <button type="submit" className="border border-bone/25 px-5 py-2 text-sm hover:border-bone/60">
@@ -50,5 +63,60 @@ async function AccountDetails() {
         </button>
       </form>
     </>
+  );
+}
+
+const dateFormat = new Intl.DateTimeFormat("en-CA", { dateStyle: "medium", timeZone: "America/Toronto" });
+
+/** The customer's saved designs, newest first, each one ready to reopen. */
+async function SavedDesigns() {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("saved_designs")
+    .select("id, name, book_count, product, updated_at")
+    .order("updated_at", { ascending: false });
+
+  return (
+    <section className="mt-10">
+      <div className="flex items-baseline justify-between gap-4">
+        <h2 className="font-display text-2xl">My designs</h2>
+        <Link href="/designer" className="text-sm text-brass hover:underline">
+          + Start a new design
+        </Link>
+      </div>
+      {error ? (
+        <p className="mt-4 text-sm text-ash">Saved designs aren&rsquo;t available yet.</p>
+      ) : !data || data.length === 0 ? (
+        <p className="mt-4 text-sm text-ash">
+          Nothing saved yet. In the designer, click <strong>Save my design</strong> to keep a design here.
+        </p>
+      ) : (
+        <ul className="mt-4 divide-y divide-line border border-line bg-coal">
+          {data.map((design) => (
+            <li key={design.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4">
+              <div className="min-w-0 flex-1">
+                <a href={`/designer?design=${design.id}`} className="font-medium hover:text-brass">
+                  {design.name}
+                </a>
+                <p className="text-xs text-ash">
+                  {design.book_count} {design.book_count === 1 ? "book" : "books"} ·{" "}
+                  {design.product === "spineWrap" ? "Spine wrap" : "Full cover"} · saved {dateFormat.format(new Date(design.updated_at))}
+                </p>
+              </div>
+              <a href={`/designer?design=${design.id}`} className="border border-brass px-3 py-1 text-sm text-brass hover:bg-brass/10">
+                Open
+              </a>
+              <form action={deleteDesign}>
+                <input type="hidden" name="id" value={design.id} />
+                <ConfirmButton question={`Delete “${design.name}”? This can't be undone.`} className="px-2 py-1 text-sm text-ash hover:text-red-300">
+                  Delete
+                </ConfirmButton>
+              </form>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="mt-6 text-sm text-ash">Your orders will appear here once checkout opens.</p>
+    </section>
   );
 }

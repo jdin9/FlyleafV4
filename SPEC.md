@@ -297,8 +297,7 @@ Customers can reply to any email, and replies reach the owner.
 - `fonts`: name, file, active
 - `designs`: title, spine mode, cover mode, book count or repeat rule, status (draft/published), tags, toggles, default cover colour, version, owner (admin now, sellers later)
 - `design_assets`: design, role (spine / front / back / listing photo), book index (for per-book art), file, pixel size, placement
-- `saved_designs`: owner, name, product (full cover / spine wrap), design or uploaded artwork, placement, text settings, cover colour, text border on/off and colour, unit preference, design version used
-- `saved_design_books`: saved design, position, isbn, title, height_mm, spine_mm, cover_mm, custom text
+- `saved_designs`: owner, name, book count and product (for the list), and the whole design as one JSON document: books (isbn, height_mm, spine_mm, cover_mm, custom text, in order), product, view, uploaded artwork and placement, text settings, cover colour, text border on/off and colour, unit preference, agreements ticked, and a format version (library design version to be added with the library)
 - `orders`: owner, design snapshot (frozen copy), delivery type, price breakdown (frozen), Stripe ids, status, shipping address, tracking
 - `order_sheets`: order, book, paper size, print file, proof image
 - `agreements`: order or account, type (measurements / proof / low-res / inches / terms), exact wording, time, IP
