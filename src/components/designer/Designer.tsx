@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import {
   DEFAULT_ARRANGEMENT,
-  DEFAULT_SETTINGS,
   checkLargeTitleLength,
   checkTextFits,
   computeStack,
@@ -24,6 +23,7 @@ import {
   viewArea,
   zoomPlacement,
   type Arrangement,
+  type SiteSettings,
   type Book,
   type PlacedSpine,
   type Placement,
@@ -48,7 +48,6 @@ import { SPINE_SIZE_RANGE_MM, TITLE_SIZE_RANGE_MM, TextBar } from "./TextBar";
 import type { Artwork, DesignerBook, TitleBlock, TitleSettings } from "./types";
 import { Segmented } from "./ui";
 
-const settings = DEFAULT_SETTINGS;
 
 /** Used in the preview while a measurement is missing or unlikely, so the picture never breaks. */
 const FALLBACK_BOOK: Book = { heightMm: 235, spineMm: 30, coverMm: 150 };
@@ -61,7 +60,9 @@ function makeBook(spineMm: number, heightMm = 235, coverMm = 150): DesignerBook 
 /** Starts with the stakeholder's sample set so there's something to play with straight away. */
 const STARTING_BOOKS = [42.5, 40, 47.5, 22.5].map((spine) => makeBook(spine));
 
-export function Designer() {
+/** `siteSettings` are the admin's paper sizes, prices and layout rules, read on the server. */
+export function Designer({ siteSettings }: { siteSettings: SiteSettings }) {
+  const settings = siteSettings.layout;
   const [unit, setUnit] = useState<Unit>("mm");
   const [inchesAccepted, setInchesAccepted] = useState(false);
   const [books, setBooks] = useState<DesignerBook[]>(STARTING_BOOKS);
@@ -481,6 +482,7 @@ export function Designer() {
         {...sceneProps}
         product={product}
         settings={settings}
+        papers={siteSettings.papers}
         textBorder={textBorder}
         borderColor={borderColor}
         coverColor={coverColor}

@@ -14,15 +14,16 @@ export type PaperSize = {
   heightMm: number;
   printPriceCents: number;
   digitalPriceCents: number;
+  /** Switched off sizes are never chosen (e.g. only Letter while testing on a home printer). */
+  active: boolean;
 };
 
-/** Starting list; the admin manages the real one. Prices are placeholders. */
+/** Starting list (the print shop goes up to 12×18"); the admin manages the real one. Prices are placeholders. */
 export const DEFAULT_PAPER_SIZES: PaperSize[] = [
-  { id: "letter", name: 'Letter 8.5×11"', widthMm: 215.9, heightMm: 279.4, printPriceCents: 400, digitalPriceCents: 300 },
-  { id: "legal", name: 'Legal 8.5×14"', widthMm: 215.9, heightMm: 355.6, printPriceCents: 500, digitalPriceCents: 300 },
-  { id: "tabloid", name: 'Tabloid 11×17"', widthMm: 279.4, heightMm: 431.8, printPriceCents: 700, digitalPriceCents: 400 },
-  { id: "arch-b", name: '12×18"', widthMm: 304.8, heightMm: 457.2, printPriceCents: 900, digitalPriceCents: 400 },
-  { id: "super-b", name: 'Super B 13×19"', widthMm: 330.2, heightMm: 482.6, printPriceCents: 1100, digitalPriceCents: 500 },
+  { id: "letter", name: 'Letter 8.5×11"', widthMm: 215.9, heightMm: 279.4, printPriceCents: 400, digitalPriceCents: 300, active: true },
+  { id: "legal", name: 'Legal 8.5×14"', widthMm: 215.9, heightMm: 355.6, printPriceCents: 500, digitalPriceCents: 300, active: true },
+  { id: "tabloid", name: 'Tabloid 11×17"', widthMm: 279.4, heightMm: 431.8, printPriceCents: 700, digitalPriceCents: 400, active: true },
+  { id: "12x18", name: '12×18"', widthMm: 304.8, heightMm: 457.2, printPriceCents: 900, digitalPriceCents: 400, active: true },
 ];
 
 /**
@@ -55,7 +56,7 @@ export function choosePaper(
   const needWidth = cover.widthMm + 2 * settings.sheetMarginMm;
   const needHeight = cover.heightMm + 2 * settings.sheetMarginMm;
   const options: PaperChoice[] = [];
-  for (const paper of papers) {
+  for (const paper of papers.filter((p) => p.active)) {
     const orientations = [
       { sheetWidthMm: paper.heightMm, sheetHeightMm: paper.widthMm },
       { sheetWidthMm: paper.widthMm, sheetHeightMm: paper.heightMm },

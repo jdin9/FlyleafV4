@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
-import { getCurrentUser } from "@/lib/supabase/server";
+import { getViewer } from "@/lib/settings/server";
 
 /** Top bar shown on every page: logo on the left, sign-in or account link on the right. */
 export async function SiteHeader() {
-  const user = await getCurrentUser();
+  const user = await getViewer();
 
   return (
     <header className="border-b border-line bg-night/80 backdrop-blur">
@@ -14,6 +14,11 @@ export async function SiteHeader() {
           <Link href="/designer" className="text-ash hover:text-bone">
             Designer
           </Link>
+          {user?.isAdmin ? (
+            <Link href="/admin/settings" className="text-ash hover:text-bone">
+              Admin
+            </Link>
+          ) : null}
           {user ? (
             <Link href="/account" className="whitespace-nowrap border border-bone/25 px-4 py-2 hover:border-bone/60">
               My account

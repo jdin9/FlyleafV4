@@ -2,7 +2,6 @@
 
 import { useId } from "react";
 import {
-  DEFAULT_PAPER_SIZES,
   choosePaper,
   coverRegion,
   flatCoverSize,
@@ -12,6 +11,7 @@ import {
   textRegion,
   toView,
   type LayoutSettings,
+  type PaperSize,
   type PlacedSpine,
   type Product,
   type SheetLayout,
@@ -22,6 +22,8 @@ import { Segmented } from "./ui";
 type Props = SceneProps & {
   product: Product;
   settings: LayoutSettings;
+  /** The admin's paper sizes; only switched-on sizes are used. */
+  papers: PaperSize[];
   /** Spine wrap: the plain colour of the covers beyond the 2 cm wrap, out to the paper's edges. */
   coverColor: string;
   /** Draw a thin line where the text area ends, 2 cm onto each cover. */
@@ -110,7 +112,7 @@ export function SheetPreviews(props: Props) {
       </div>
       <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {stack.spines.map((spine) => {
-          const choice = choosePaper(flatCoverSize(spine), DEFAULT_PAPER_SIZES, settings);
+          const choice = choosePaper(flatCoverSize(spine), props.papers, settings);
           return (
             <figure key={spine.index} className="flex flex-col gap-2">
               <figcaption className="flex justify-between gap-2 text-sm">

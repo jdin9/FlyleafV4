@@ -3,6 +3,10 @@ import {
   DEFAULT_PAPER_SIZES,
   DEFAULT_PRICE_SETTINGS,
   DEFAULT_SETTINGS,
+  DEFAULT_SITE_SETTINGS,
+  normalizeSiteSettings,
+  paperIdFor,
+  validateSiteSettings,
   artworkArea,
   bestDpiFor,
   checkLargeTitleLength,
@@ -369,5 +373,46 @@ describe("pricing", () => {
 
   it("formats Canadian dollars", () => {
     expect(formatCad(5100)).toBe("$51.00");
+  });
+});
+
+describe("site settings", () => {
+  it("falls back to the defaults for anything missing or broken", () => {
+    const loaded = normalizeSiteSettings({ layout: { spineGapMm: 3, minDpi: "lots" }, papers: "nope" });
+    expect(loaded.layout.spineGapMm).toBe(3);
+    expect(loaded.layout.minDpi).toBe(300);
+    expect(loaded.papers).toEqual(DEFAULT_PAPER_SIZES);
+    expect(normalizeSiteSettings(null)).toEqual(DEFAULT_SITE_SETTINGS);
+  });
+
+  it("keeps stored paper sizes, short side first", () => {
+    const loaded = normalizeSiteSettings({
+      papers: [{ id: "letter", name: "Letter", widthMm: 279.4, heightMm: 215.9, printPriceCents: 250, digitalPriceCents: 100, active: false }],
+    });
+    expect(loaded.papers[0]).toMatchObject({ widthMm: 215.9, heightMm: 279.4, active: false });
+  });
+
+  it("explains problems before saving", () => {
+    expect(validateSiteSettings(DEFAULT_SITE_SETTINGS)).toEqual([]);
+    const broken = {
+      ...DEFAULT_SITE_SETTINGS,
+      layout: { ...DEFAULT_SETTINGS, spineGapMm: 50 },
+      papers: DEFAULT_PAPER_SIZES.map((paper) => ({ ...paper, active: false })),
+    };
+    expect(validateSiteSettings(broken)).toEqual([
+      "Gap between spines (mm) must be between 0 and 10.",
+      "Switch on at least one paper size.",
+    ]);
+  });
+
+  it("only chooses paper sizes that are switched on", () => {
+    const lettersOnly = DEFAULT_PAPER_SIZES.map((paper) => ({ ...paper, active: paper.id === "letter" }));
+    expect(choosePaper({ widthMm: 250, heightMm: 190 }, lettersOnly, settings)?.paper.id).toBe("letter");
+    expect(choosePaper({ widthMm: 340, heightMm: 235 }, lettersOnly, settings)).toBeNull();
+  });
+
+  it("makes unique ids for new paper sizes", () => {
+    expect(paperIdFor("A3 Poster!", [])).toBe("a3-poster");
+    expect(paperIdFor("Letter", ["letter"])).toBe("letter-2");
   });
 });

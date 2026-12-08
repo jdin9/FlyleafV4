@@ -7,3 +7,4 @@ export * from "./artwork";
 export * from "./text";
 export * from "./paper";
 export * from "./pricing";
+export * from "./siteSettings";
