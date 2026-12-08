@@ -8,3 +8,5 @@ export * from "./text";
 export * from "./paper";
 export * from "./pricing";
 export * from "./siteSettings";
+export * from "./drawing";
+export * from "./printDesign";

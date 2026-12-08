@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import {
   DEFAULT_ARRANGEMENT,
+  SPINE_EDGE_MM,
+  SPINE_TEXT_INSET_MM,
   checkLargeTitleLength,
   checkTextFits,
   computeStack,
@@ -26,6 +28,7 @@ import {
   type SiteSettings,
   type Book,
   type PlacedSpine,
+  type PrintDesign,
   type Placement,
   type Product,
   type SpineTextDirection,
@@ -41,8 +44,8 @@ import { BooksPanel } from "./BooksPanel";
 import { fontByKey, type CoverFont } from "./fonts";
 import { measureSpineTextMm, measureTitleMm } from "./measure";
 import { Preview } from "./Preview";
+import { ProofDownload } from "./ProofDownload";
 import { SAMPLE_ARTWORK } from "./sampleArtwork";
-import { SPINE_EDGE_MM, SPINE_TEXT_INSET_MM } from "./Scene";
 import { SheetPreviews } from "./SheetPreviews";
 import { SPINE_SIZE_RANGE_MM, TITLE_SIZE_RANGE_MM, TextBar } from "./TextBar";
 import type { Artwork, DesignerBook, TitleBlock, TitleSettings } from "./types";
@@ -331,6 +334,19 @@ export function Designer({ siteSettings }: { siteSettings: SiteSettings }) {
         {ready ? "Save & order — coming soon" : "Finish the steps above to order"}
       </button>
       <p className="mt-2 text-xs text-ash">Saving and checkout arrive in the next updates.</p>
+      <ProofDownload
+        artwork={artwork}
+        blocked={
+          artwork.isSample
+            ? "Upload your own artwork to download a proof."
+            : issues.length > 0
+              ? "Finish the book measurements to download a proof."
+              : fitWarnings.length > 0
+                ? "Make all the text fit to download a proof."
+                : null
+        }
+        design={printDesign}
+      />
     </div>
   );
 
@@ -358,6 +374,30 @@ export function Designer({ siteSettings }: { siteSettings: SiteSettings }) {
     spineSizeMm,
     spineDirection,
   };
+
+  /** Everything the print file needs. Text arrives already wrapped, since wrapping uses the browser's fonts. */
+  function printDesign(artworkPath: string): PrintDesign {
+    return {
+      title: titleBlock,
+      spineLines: sceneProps.spineLines,
+      spineSizeMm,
+      spineDirection,
+      spineAlign,
+      spineAnchor,
+      spineLineMm,
+      placement,
+      textColor,
+      artworkPath,
+      image: { widthPx: artwork.widthPx, heightPx: artwork.heightPx },
+      books: previewBooks,
+      arrangement,
+      product,
+      fontKey,
+      coverColor,
+      textBorder,
+      borderColor,
+    };
+  }
 
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-6 lg:px-6">

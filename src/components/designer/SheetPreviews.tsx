@@ -1,22 +1,18 @@
 "use client";
 
-import { useId } from "react";
 import {
+  buildSheet,
   choosePaper,
-  coverRegion,
   flatCoverSize,
   layoutSheet,
-  pointToView,
-  printedRegion,
-  textRegion,
-  toView,
   type LayoutSettings,
   type PaperSize,
   type PlacedSpine,
   type Product,
   type SheetLayout,
 } from "@/lib/layout";
-import { SceneArtwork, SceneText, type SceneProps } from "./Scene";
+import type { SceneProps } from "./Scene";
+import { SheetSvg } from "./SheetSvg";
 import { Segmented } from "./ui";
 
 type Props = SceneProps & {
@@ -37,14 +33,10 @@ type Props = SceneProps & {
 
 const colorInputClass = "h-8 w-10 shrink-0 cursor-pointer border border-line bg-transparent";
 
-/** The border sits this far inside the edge of the text area, so it never lands on a cut edge. */
-const TEXT_BORDER_INSET_MM = 1;
-const TEXT_BORDER_WIDTH_MM = 0.5;
-
 /**
  * A preview of the print sheet for every book (SPEC §6): back cover, spine and front cover cut from
  * the shared artwork, the cover colour around a spine wrap, fold marks and the order label. Drawn from the
- * same scene as the editing preview.
+ * same shape list as the print file (src/lib/layout/drawing.ts).
  */
 export function SheetPreviews(props: Props) {
   const { stack, product, settings } = props;
@@ -135,106 +127,14 @@ export function SheetPreviews(props: Props) {
 }
 
 function Sheet(props: Props & { spine: PlacedSpine; sheet: SheetLayout }) {
-  const { spine, sheet, stack, product, settings } = props;
-  const id = useId().replace(/:/g, "");
-  const orientation = stack.arrangement.orientation;
-  // The sheet holds the whole flat cover, whichever product; only the picture's reach differs.
-  const region = coverRegion(spine);
-  const wrapArea = toView(printedRegion(spine, "spineWrap", settings), orientation);
-  const { cover } = sheet;
-
-  // Maps the scene (view coordinates, drawn with y down) onto this sheet so the cover sits upright.
-  const e = cover.x - region.left;
-  const f = cover.y + region.top;
-  const transform = orientation === "standing" ? `translate(${e} ${f})` : `matrix(0 1 -1 0 ${e} ${f})`;
-  // The title carries on 2 cm past the spine onto both covers (either product); each book shows only its own spine text.
-  const textArea = toView(textRegion(spine, settings), orientation);
-
-  const W = sheet.sheetWidthMm;
-  const H = sheet.sheetHeightMm;
-  const marks = { stroke: "#3ecf8e", strokeWidth: 0.6 };
-  const labelSize = 3.5;
-  const label = `Order #—— · Book ${spine.index + 1} of ${stack.spines.length}`;
-
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full border border-line bg-white" role="img" aria-label={`Print sheet for book ${spine.index + 1}`}>
-      <defs>
-        <clipPath id={`${id}-wrap`} clipPathUnits="userSpaceOnUse">
-          <rect x={wrapArea.left} y={-wrapArea.top} width={wrapArea.right - wrapArea.left} height={wrapArea.top - wrapArea.bottom} />
-        </clipPath>
-        <clipPath id={`${id}-spine`} clipPathUnits="userSpaceOnUse">
-          <rect x={textArea.left} y={-textArea.top} width={textArea.right - textArea.left} height={textArea.top - textArea.bottom} />
-        </clipPath>
-      </defs>
-
-      <rect width={W} height={H} fill={product === "fullCover" ? "#ffffff" : props.coverColor} />
-
-      {/* Full covers: the picture runs right out to the paper's edges (the extra folds inside the
-          cover), and any paper it doesn't reach stays white. Spine wraps: the
-          picture covers the spine and 2 cm each side; the rest is the cover colour. */}
-      <g transform={transform}>
-        <g clipPath={product === "fullCover" ? undefined : `url(#${id}-wrap)`}>
-          <SceneArtwork artwork={props.artwork} placement={props.placement} />
-        </g>
-      </g>
-      <g transform={transform}>
-        <g clipPath={`url(#${id}-spine)`}>
-          <SceneText {...props} hideSpines />
-        </g>
-        <SceneText {...props} hideTitle onlySpine={spine.index} />
-        {props.textBorder ? <TextBorder {...props} /> : null}
-      </g>
-
-      {/* Fold marks in the margins: the cover edges and both sides of the spine. */}
-      {sheet.foldLinesX.map((x, index) => (
-        <g key={`x${index}`} {...marks}>
-          <line x1={x} x2={x} y1={0} y2={cover.y} />
-          <line x1={x} x2={x} y1={cover.y + cover.heightMm} y2={H} />
-        </g>
-      ))}
-      {sheet.foldLinesY.map((y, index) => (
-        <g key={`y${index}`} {...marks}>
-          <line x1={0} x2={cover.x} y1={y} y2={y} />
-          <line x1={cover.x + cover.widthMm} x2={W} y1={y} y2={y} />
-        </g>
-      ))}
-
-      {/* Order label, so books can't be mixed up when printing and packing. */}
-      <rect x={sheet.labelAnchor.x - 1} y={sheet.labelAnchor.y - 1} width={label.length * labelSize * 0.56 + 2} height={labelSize + 2} fill="#ffffff" />
-      <text x={sheet.labelAnchor.x} y={sheet.labelAnchor.y + labelSize * 0.8} fontSize={labelSize} fill="#2a1016" style={{ fontFamily: "var(--font-inter), sans-serif" }}>
-        {label}
-      </text>
-
-      <text
-        x={W / 2}
-        y={H / 2}
-        textAnchor="middle"
-        dominantBaseline="central"
-        fontSize={Math.min(W, H) * 0.2}
-        fontWeight={700}
-        letterSpacing="0.15em"
-        fill="#ffffff"
-        opacity={0.25}
-        transform={`rotate(-18 ${W / 2} ${H / 2})`}
-        style={{ fontFamily: "var(--font-inter), sans-serif" }}
-      >
-        SAMPLE
-      </text>
-    </svg>
+  const { spine, sheet, stack } = props;
+  const drawing = buildSheet(
+    stack,
+    spine,
+    sheet,
+    props.settings,
+    { ...props, image: props.artwork },
+    { watermark: true, label: `Order #—— · Book ${spine.index + 1} of ${stack.spines.length}` },
   );
-}
-
-/** Two fine lines running the height of the book, just inside each end of the text area. */
-function TextBorder({ spine, stack, settings, borderColor }: Props & { spine: PlacedSpine }) {
-  const orientation = stack.arrangement.orientation;
-  const area = textRegion(spine, settings);
-  return (
-    <g stroke={borderColor} strokeWidth={TEXT_BORDER_WIDTH_MM}>
-      {[area.left + TEXT_BORDER_INSET_MM, area.right - TEXT_BORDER_INSET_MM].map((x) => {
-        const a = pointToView({ xMm: x, yMm: area.bottom }, orientation);
-        const b = pointToView({ xMm: x, yMm: area.top }, orientation);
-        return <line key={x} x1={a.xMm} y1={-a.yMm} x2={b.xMm} y2={-b.yMm} />;
-      })}
-    </g>
-  );
+  return <SheetSvg drawing={drawing} imageHref={props.artwork.previewUrl} font={props.font} label={`Print sheet for book ${spine.index + 1}`} />;
 }

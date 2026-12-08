@@ -27,10 +27,10 @@ The full product rules are in [SPEC.md](./SPEC.md).
 - Revisions: mm/in only, collapsible books, upload spinner, text bar across the top, two script fonts, standing or stacked view with alignment, spine text direction, and a print preview of every sheet.
 
 ### M3: Print sheets
-- Admin settings for paper sizes and prices, gap and clearances.
-- Print sheet preview (a first version is in the designer), using the same drawing code as the print file.
-- Watermarked proof and clean production file, both generated on the server.
-- **Done when:** a test print fits a real book.
+- [x] Admin settings (`/admin/settings`): paper sizes with on/off switches, prices, gap and clearances. 13×19 removed; 12×18 added (the print shop's largest).
+- [x] Print sheet preview drawn from the same shape list as the print file (`src/lib/layout/drawing.ts`).
+- [x] Watermarked proof ("Download a proof (PDF)" in the designer, signed-in customers, their own artwork) and clean production file (admins only), both made on the server at true size. The original picture is stored privately in Supabase Storage.
+- [ ] **Done when:** a test print fits a real book. Testing on the owner's Letter printer: switch every size but Letter off in admin settings; a book fits Letter when its height is under 204 mm and 2 × cover + spine is under 267 mm.
 
 ### M4: Verified accounts and saved designs
 - Sign-in required, and checkout blocked until the email is verified.

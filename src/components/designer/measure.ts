@@ -2,10 +2,8 @@
  * Measures text in millimetres using the browser's real font metrics, so the layout engine's
  * fit rules (src/lib/layout/text.ts) can be checked on screen.
  */
-import { SPINE_MAX_LINES, wrapText, type Box, type SpineTextDirection } from "@/lib/layout";
+import { LINE_HEIGHT, SPINE_MAX_LINES, wrapText, type Box, type SpineTextDirection } from "@/lib/layout";
 import type { CoverFont } from "./fonts";
-
-export const LINE_HEIGHT = 1.2;
 
 let context: CanvasRenderingContext2D | null = null;
 

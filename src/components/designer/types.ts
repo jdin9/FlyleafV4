@@ -30,12 +30,4 @@ export type TitleSettings = {
   rowAlign: TextAlign;
 };
 
-/** A title ready to draw: its lines, size, and centre in view coordinates. */
-export type TitleBlock = {
-  lines: string[];
-  sizeMm: number;
-  center: { xMm: number; yMm: number };
-  /** Width of the widest line, so lines can line up left or right within the block. */
-  widthMm: number;
-  align: TextAlign;
-};
+export type { TitleBlock } from "@/lib/layout";

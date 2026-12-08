@@ -274,7 +274,7 @@ Customers can reply to any email, and replies reach the owner.
 | Database, logins, file storage | **Supabase** (Postgres, Auth with email verification, Storage) | Owner already uses it. Row-level security keeps each customer's data private. |
 | Payments | **Stripe Checkout** (CAD) with Radar | Secure checkout and fraud tools. Webhooks mark orders as paid. |
 | Email | **Resend** (or similar) | Order emails with logging |
-| Print files | **pdf-lib** on the server, from the shared layout engine | Accurate to the millimetre. One code path for proofs and production files. |
+| Print files | **pdfkit** on the server, from the shared layout engine (cover fonts bundled from `assets/fonts/cover`) | Accurate to the millimetre. One code path for proofs and production files. |
 | ISBN data | Open Library, then Google Books | Free |
 | Shipping / fulfilment | **Decide later** (§11) | Flat rate until then |
 
