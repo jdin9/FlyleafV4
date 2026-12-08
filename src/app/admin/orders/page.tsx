@@ -93,7 +93,11 @@ async function Orders({ searchParams }: Props) {
             return (
               <li key={order.id} className="border border-line bg-coal p-5">
                 <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                  <h2 className="font-display text-xl">Order {orderLabel(order.number)}</h2>
+                  <h2 className="font-display text-xl">
+                    <a href={`/orders/${order.id}`} className="hover:text-brass" title="Open the order page (also re-checks payment with Stripe)">
+                      Order {orderLabel(order.number)}
+                    </a>
+                  </h2>
                   <span className="text-sm text-brass">{ORDER_STATUS_LABELS[status].admin}</span>
                   <span className="ml-auto text-sm">{formatCad(order.total_cents)}</span>
                 </div>

@@ -3,7 +3,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { ORDER_STATUS_LABELS, countryName, formatCad, isOrderStatus, orderLabel, type PriceBreakdown } from "@/lib/layout";
-import { stripe } from "@/lib/stripe/server";
+import { syncCheckout } from "@/lib/orders/payments";
+import { isStripeConfigured, stripe } from "@/lib/stripe/server";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import { RefreshWhilePending } from "./RefreshWhilePending";
 
@@ -39,26 +40,30 @@ async function OrderDetails({ params, searchParams }: Props) {
   if (!order) notFound();
   const { data: agreements } = await supabase.from("order_agreements").select("kind, wording, agreed_at").eq("order_id", id).order("id");
 
+
+  // Still unpaid here: ask Stripe directly (in case its message to the webhook is late or failed),
+  // and offer the same payment page again while it's open (it lasts 24 hours).
+  let payAgainUrl: string | null = null;
+  if (order.status === "awaiting_payment" && order.stripe_session_id && isStripeConfigured) {
+    try {
+      const session = await syncCheckout(order.stripe_session_id, stripe());
+      if (session.status === "complete") {
+        const { data: fresh } = await supabase.from("orders").select("status").eq("id", id).maybeSingle();
+        if (fresh?.status) order.status = fresh.status;
+      } else if (session.status === "open") payAgainUrl = session.url;
+    } catch (cause) {
+      console.error("Checking payment with Stripe failed", cause);
+    }
+  }
   const status = isOrderStatus(order.status) ? order.status : "awaiting_payment";
   const price = order.price as PriceBreakdown;
   const unpaid = status === "awaiting_payment";
-
-  // Still unpaid: offer the same Stripe page again while it's open (it lasts 24 hours).
-  let payAgainUrl: string | null = null;
-  if (unpaid && !query.paid && order.stripe_session_id) {
-    try {
-      const session = await stripe().checkout.sessions.retrieve(order.stripe_session_id);
-      if (session.status === "open") payAgainUrl = session.url;
-    } catch {
-      payAgainUrl = null;
-    }
-  }
   const address = order.shipping_address as { line1?: string; line2?: string; city?: string; state?: string; postal_code?: string } | null;
 
   return (
     <>
       <p className="text-xs uppercase tracking-[0.25em] text-brass">Order {orderLabel(order.number)}</p>
-      {unpaid && query.paid ? (
+      {unpaid && query.paid && !payAgainUrl ? (
         <>
           <RefreshWhilePending />
           <h1 className="mt-2 font-display text-4xl tracking-tight">Thank you!</h1>
