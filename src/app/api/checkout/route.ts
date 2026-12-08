@@ -125,6 +125,9 @@ export async function POST(request: Request) {
     const session = await stripe().checkout.sessions.create(
       {
         mode: "payment",
+        // Managed Payments (Stripe as merchant of record) is for digital products and can't collect
+        // shipping addresses. Flyleaf sells printed covers it ships itself, so it's off.
+        managed_payments: { enabled: false },
         currency: "cad",
         line_items: lineItems,
         shipping_address_collection: { allowed_countries: [country as Stripe.Checkout.SessionCreateParams.ShippingAddressCollection.AllowedCountry] },
