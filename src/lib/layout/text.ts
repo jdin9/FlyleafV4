@@ -134,10 +134,10 @@ export function checkLargeTitleLength(text: string): TextFit {
 /** Does a measured block of text fit in its box? If not, explains why instead of trimming it. */
 export function checkTextFits(measured: Box, box: Box): TextFit {
   if (measured.widthMm > box.widthMm) {
-    return { fits: false, reason: "This text is wider than the space available. Try a smaller size or shorter text." };
+    return { fits: false, reason: "This text is wider than the space available, even at the smallest size. Try shorter text." };
   }
   if (measured.heightMm > box.heightMm) {
-    return { fits: false, reason: "This text is taller than the shortest book. Try a smaller size or fewer lines." };
+    return { fits: false, reason: "This text is taller than the shortest book, even at the smallest size. Try shorter text or fewer lines." };
   }
   return { fits: true };
 }

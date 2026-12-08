@@ -175,14 +175,14 @@ All text styles share one **font list** (about 10 curated, print-tested fonts) a
 - **Print settings sit just above the print preview:** what gets printed (Full cover / Spine wrap), the cover colour (spine wrap), and the text border, so customers see the effect as they change them. Uploading artwork stays in step 1 at the top.
 - On the design screen the text controls sit in a **slim bar just above the preview**: font (a drop-down showing each font in its own typeface), colour, title, and spine text, with a **Text settings** drop-down for sizes, position, direction and alignment.
 - Spine text automatically fits each spine's width and stays within the shortest book's height.
-- When the books, font or layout change and leave less room, text **shrinks itself to fit** (with a short note) and grows back to the chosen size when there's room again. Only typing or choices that can't fit even at the smallest size are **blocked, with the reason**. Text is never cut off silently.
+- When the books, font or layout change and leave less room, text **shrinks itself to fit** (with a short note) and grows back to the chosen size when there's room again. Typing more text works the same way: long words, or text that would need more than 3 lines on a spine, shrink the text. Only text that can't fit even at the smallest size is **blocked, with the reason**. Text is never cut off silently.
 - The admin's toggles for each design decide which of these options appear.
 
 ### 5.6 Previews
 
 1. **Flat editing view:** all spines side by side, with see-through outlines, the gaps, green fold lines and the **SAMPLE** watermark. Artwork that won't print is shown lightly greyed out.
 2. **Shelf mockup:** a realistic "on the shelf" picture of the finished set.
-3. **Print sheet preview:** each sheet exactly as it will print, watermarked **SAMPLE**, shown below the designer: back cover, spine and front cover, up-and-down fold marks in the top and bottom margins (no sideways marks, so nothing green shows if the sheet is trimmed to the book's height), and the order label in the top margin, never on the cover. On full covers the picture runs right out to the paper's edges; paper it doesn't reach stays white. Text carries on 2 cm past the spine onto each cover and no further. This is the proof the customer approves at checkout.
+3. **Print sheet preview:** each sheet exactly as it will print, watermarked **SAMPLE**, shown below the designer: back cover, spine and front cover, up-and-down fold marks in the top and bottom margins, drawn under the picture so they never show on top of it (no sideways marks, so nothing green shows if the sheet is trimmed to the book's height), and the order label in the top margin, never on the cover. On full covers the picture runs right out to the paper's edges; paper it doesn't reach stays white. Text carries on 2 cm past the spine onto each cover and no further. The optional text border runs the full length of the picture, and the title is cut off exactly at the middle of the border line, with the border on top. This is the proof the customer approves at checkout.
 
 ### 5.7 Saving
 

@@ -87,7 +87,30 @@ describe("sheet drawing", () => {
     const texts = drawing.shapes.filter((shape) => shape.kind === "text" && shape.font === "cover");
     expect(texts.map((shape) => shape.kind === "text" && shape.line.text)).toEqual(["The", "Lord", "II"]);
     const title = texts[0];
-    expect(title.kind === "text" && title.clip?.width).toBeCloseTo(spine.spineMm + 2 * DEFAULT_SETTINGS.spineWrapMm);
+    // With the text border on, the title stops at the middle of each border line (1 mm in from the edge of the text area).
+    expect(title.kind === "text" && title.clip?.width).toBeCloseTo(spine.spineMm + 2 * DEFAULT_SETTINGS.spineWrapMm - 2);
+    const borders = drawing.shapes.filter((shape) => shape.kind === "line" && shape.transform !== null);
+    expect(borders.map((line) => line.kind === "line" && line.x1)).toEqual([title.kind === "text" && title.clip?.x, title.kind === "text" && title.clip!.x + title.clip!.width]);
+  });
+
+  it("stacks the layers: fold marks under the picture, text border over the text, border along the whole picture", () => {
+    for (const product of ["fullCover", "spineWrap"] as const) {
+      const { stack, spine, sheet, design } = setup(undefined, product);
+      const shapes = buildSheet(stack, spine, sheet, DEFAULT_SETTINGS, design, { watermark: false, label: "" }).shapes;
+      const order = (test: (shape: (typeof shapes)[number]) => boolean) => shapes.findIndex(test);
+      const lastIndex = (test: (shape: (typeof shapes)[number]) => boolean) => shapes.length - 1 - [...shapes].reverse().findIndex(test);
+      const image = order((shape) => shape.kind === "image");
+      expect(lastIndex((shape) => shape.kind === "line" && shape.transform === null)).toBeLessThan(image);
+      expect(order((shape) => shape.kind === "line" && shape.transform !== null)).toBeGreaterThan(lastIndex((shape) => shape.kind === "text" && shape.font === "cover"));
+
+      const picture = shapes[image];
+      const border = shapes.find((shape) => shape.kind === "line" && shape.transform !== null);
+      if (picture.kind !== "image" || border?.kind !== "line") throw new Error("missing shapes");
+      const top = picture.clip ? picture.clip.y : picture.y;
+      const height = picture.clip ? picture.clip.height : picture.height;
+      expect(Math.min(border.y1, border.y2)).toBeCloseTo(top);
+      expect(Math.abs(border.y2 - border.y1)).toBeCloseTo(height);
+    }
   });
 
   it("lets a full cover's picture run to the paper's edges, and clips a spine wrap's", () => {

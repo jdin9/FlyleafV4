@@ -157,7 +157,7 @@ export function Designer({ siteSettings }: { siteSettings: SiteSettings }) {
       if (!measured.lines) {
         return {
           fits: false,
-          reason: `Book ${index + 1}: spine text can wrap onto up to 3 lines, and each word must fit. Try a smaller size or shorter text.`,
+          reason: `Book ${index + 1}: even at the smallest size, spine text must fit on 3 lines with every word fitting. Try shorter text.`,
         };
       }
       const fit = checkTextFits(measured.box, box);
@@ -235,12 +235,13 @@ export function Designer({ siteSettings }: { siteSettings: SiteSettings }) {
   const areaCenter = { xMm: (area.left + area.right) / 2, yMm: (area.bottom + area.top) / 2 };
 
   const changeTitleText = (text: string) => {
-    const fit = titleFit(text, titleSize, font, stack);
-    if (fit.fits) {
+    // Longer titles shrink to fit; only refuse what can't fit even at the smallest size.
+    if (fittedTitleSize(font, stack, text) !== null) {
       setTitle((current) => ({ ...current, text }));
       setTitleMessage(null);
     } else {
-      setTitleMessage(fit.reason);
+      const fit = titleFit(text, TITLE_SIZE_RANGE_MM.min, font, stack);
+      setTitleMessage(fit.fits ? null : fit.reason);
     }
   };
 
@@ -284,8 +285,12 @@ export function Designer({ siteSettings }: { siteSettings: SiteSettings }) {
   const changeSpineCustomText = (id: number, text: string) => {
     const nextBooks = books.map((book) => (book.id === id ? { ...book, customText: text } : book));
     const index = books.findIndex((book) => book.id === id);
-    const fit = spineFit(labelsFor(spineMode, nextBooks).map((label, i) => (i === index ? label : "")), spineSize, font, stack);
-    if (!fit.fits) return setCustomTextMessage({ id, text: fit.reason.replace(/^Book \d+: /, "") });
+    // Long words or a fourth line shrink the spine text; only refuse what can't fit even at the smallest size.
+    const nextLabels = labelsFor(spineMode, nextBooks);
+    if (fittedSpineSize(nextLabels, font, stack) === null) {
+      const fit = spineFit(nextLabels.map((label, i) => (i === index ? label : "")), SPINE_SIZE_RANGE_MM.min, font, stack);
+      return setCustomTextMessage({ id, text: fit.fits ? "That's too long to fit." : fit.reason.replace(/^Book \d+: /, "") });
+    }
     setBooks(nextBooks);
     setCustomTextMessage(null);
   };

@@ -204,34 +204,10 @@ export function buildSheet(
   // Full covers: leftover paper is white and the picture runs out to the paper's edges. Spine wraps:
   // the picture covers the spine and 2 cm each side; the rest is the cover colour.
   shapes.push({ kind: "rect", x: 0, y: 0, width: W, height: H, fill: design.product === "fullCover" ? "#ffffff" : design.coverColor });
-  const art = imageRect(design.placement, design.image);
-  shapes.push({
-    kind: "image",
-    x: art.left,
-    y: -art.top,
-    width: art.right - art.left,
-    height: art.top - art.bottom,
-    transform,
-    clip: design.product === "fullCover" ? null : sceneRect(toView(printedRegion(spine, "spineWrap", settings), orientation)),
-  });
 
-  // The title carries on 2 cm past the spine onto both covers; each sheet has only its own spine text.
-  const textClip = sceneRect(toView(textRegion(spine, settings), orientation));
-  for (const line of sceneTextLines(stack, design)) {
-    if (line.spine === null) shapes.push({ kind: "text", line, font: "cover", color: design.textColor, transform, clip: textClip });
-    else if (line.spine === spine.index) shapes.push({ kind: "text", line, font: "cover", color: design.textColor, transform, clip: null });
-  }
-
-  if (design.textBorder) {
-    const area = textRegion(spine, settings);
-    for (const x of [area.left + TEXT_BORDER_INSET_MM, area.right - TEXT_BORDER_INSET_MM]) {
-      const a = pointToView({ xMm: x, yMm: area.bottom }, orientation);
-      const b = pointToView({ xMm: x, yMm: area.top }, orientation);
-      shapes.push({ kind: "line", x1: a.xMm, y1: -a.yMm, x2: b.xMm, y2: -b.yMm, color: design.borderColor, widthMm: TEXT_BORDER_WIDTH_MM, transform });
-    }
-  }
-
-  // Fold marks in the margins: the cover edges and both sides of the spine.
+  // Fold marks in the margins (the cover edges and both sides of the spine), drawn under the picture
+  // so they never show on top of it. Only up-and-down marks: if a sheet is trimmed to the book's
+  // height, no green should show.
   const { cover } = sheet;
   const mark = (x1: number, y1: number, x2: number, y2: number) =>
     shapes.push({ kind: "line", x1, y1, x2, y2, color: FOLD_MARK_COLOR, widthMm: FOLD_MARK_WIDTH_MM, transform: null });
@@ -239,7 +215,40 @@ export function buildSheet(
     mark(x, 0, x, cover.y);
     mark(x, cover.y + cover.heightMm, x, H);
   }
-  // Only the up-and-down marks: if a sheet is trimmed to the book's height, no green should show.
+
+  const art = imageRect(design.placement, design.image);
+  const wrapArea = toView(printedRegion(spine, "spineWrap", settings), orientation);
+  shapes.push({
+    kind: "image",
+    x: art.left,
+    y: -art.top,
+    width: art.right - art.left,
+    height: art.top - art.bottom,
+    transform,
+    clip: design.product === "fullCover" ? null : sceneRect(wrapArea),
+  });
+
+  // The title carries on 2 cm past the spine onto both covers; each sheet has only its own spine text.
+  // With a text border, the title stops exactly at the middle of the border line, which sits on top.
+  const area = textRegion(spine, settings);
+  const inset = design.textBorder ? TEXT_BORDER_INSET_MM : 0;
+  const textClip = sceneRect(toView({ ...area, left: area.left + inset, right: area.right - inset }, orientation));
+  for (const line of sceneTextLines(stack, design)) {
+    if (line.spine === null) shapes.push({ kind: "text", line, font: "cover", color: design.textColor, transform, clip: textClip });
+    else if (line.spine === spine.index) shapes.push({ kind: "text", line, font: "cover", color: design.textColor, transform, clip: null });
+  }
+
+  if (design.textBorder) {
+    // The border runs the full length of the picture: up the books, then on past them to the
+    // picture's ends (the paper's edge, where the picture runs off it).
+    const picture = design.product === "fullCover" ? art : wrapArea;
+    const [from, to] = orientation === "standing" ? [picture.bottom, picture.top] : [-picture.right, -picture.left];
+    for (const x of [area.left + inset, area.right - inset]) {
+      const a = pointToView({ xMm: x, yMm: from }, orientation);
+      const b = pointToView({ xMm: x, yMm: to }, orientation);
+      shapes.push({ kind: "line", x1: a.xMm, y1: -a.yMm, x2: b.xMm, y2: -b.yMm, color: design.borderColor, widthMm: TEXT_BORDER_WIDTH_MM, transform });
+    }
+  }
 
   // Order label, in the top margin only, so books can't be mixed up when printing and packing.
   if (sheet.label && options.label) {
