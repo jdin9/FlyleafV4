@@ -22,15 +22,12 @@ import { Segmented } from "./ui";
 type Props = SceneProps & {
   product: Product;
   settings: LayoutSettings;
-  /** Full cover: fills any paper the picture doesn't reach. */
-  fillColor: string;
   /** Spine wrap: the plain colour of the covers beyond the 2 cm wrap, out to the paper's edges. */
   coverColor: string;
   /** Draw a thin line where the text area ends, 2 cm onto each cover. */
   textBorder: boolean;
   borderColor: string;
   onProductChange: (product: Product) => void;
-  onFillColorChange: (color: string) => void;
   onCoverColorChange: (color: string) => void;
   onTextBorderChange: (on: boolean) => void;
   onBorderColorChange: (color: string) => void;
@@ -44,7 +41,7 @@ const TEXT_BORDER_WIDTH_MM = 0.5;
 
 /**
  * A preview of the print sheet for every book (SPEC §6): back cover, spine and front cover cut from
- * the shared artwork, the edge colour around them, fold marks and the order label. Drawn from the
+ * the shared artwork, the cover colour around a spine wrap, fold marks and the order label. Drawn from the
  * same scene as the editing preview.
  */
 export function SheetPreviews(props: Props) {
@@ -71,21 +68,7 @@ export function SheetPreviews(props: Props) {
             ]}
           />
         </div>
-        {product === "fullCover" ? (
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="color"
-              value={props.fillColor}
-              onChange={(event) => props.onFillColorChange(event.target.value)}
-              className={colorInputClass}
-              aria-label="Edge colour"
-            />
-            <span>
-              Edge colour
-              <span className="block text-xs text-ash">Fills any paper your picture doesn&rsquo;t reach.</span>
-            </span>
-          </label>
-        ) : (
+        {product === "spineWrap" ? (
           <label className="flex items-center gap-2 text-sm">
             <input
               type="color"
@@ -99,7 +82,7 @@ export function SheetPreviews(props: Props) {
               <span className="block text-xs text-ash">The front and back covers, past the 2 cm of picture.</span>
             </span>
           </label>
-        )}
+        ) : null}
         <div className="flex items-center gap-2">
           <label className="flex cursor-pointer items-center gap-2 text-sm">
             <input
@@ -182,10 +165,10 @@ function Sheet(props: Props & { spine: PlacedSpine; sheet: SheetLayout }) {
         </clipPath>
       </defs>
 
-      <rect width={W} height={H} fill={product === "fullCover" ? props.fillColor : props.coverColor} />
+      <rect width={W} height={H} fill={product === "fullCover" ? "#ffffff" : props.coverColor} />
 
       {/* Full covers: the picture runs right out to the paper's edges (the extra folds inside the
-          cover), and the edge colour only shows where the picture doesn't reach. Spine wraps: the
+          cover), and any paper it doesn't reach stays white. Spine wraps: the
           picture covers the spine and 2 cm each side; the rest is the cover colour. */}
       <g transform={transform}>
         <g clipPath={product === "fullCover" ? undefined : `url(#${id}-wrap)`}>

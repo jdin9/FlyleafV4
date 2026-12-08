@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { LARGE_TITLE_MAX_CHARS, type Orientation, type SpineTextDirection, type SpineTextMode, type SpineTextPosition, type TextAlign } from "@/lib/layout";
+import { LARGE_TITLE_MAX_CHARS, type Orientation, type SpineTextDirection, type SpineTextMode, type SpineTextAnchor, type TextAlign } from "@/lib/layout";
 import { COVER_FONTS, fontByKey } from "./fonts";
 import { mmToPoints } from "./measure";
 import type { TitleSettings } from "./types";
@@ -32,8 +32,10 @@ type Props = {
   onSpineSizeChange: (sizeMm: number) => void;
   onSpineDirectionChange: (direction: SpineTextDirection) => void;
   spineAlign: TextAlign;
-  spinePosition: SpineTextPosition;
-  onSpinePositionChange: (position: SpineTextPosition) => void;
+  spineAnchor: SpineTextAnchor;
+  onSpineAnchorChange: (anchor: SpineTextAnchor) => void;
+  spinePositionPct: number;
+  onSpinePositionChange: (pct: number) => void;
   onSpineAlignChange: (align: TextAlign) => void;
   onTitleAlignChange: (align: TextAlign) => void;
   onTitleRowAlignChange: (align: TextAlign) => void;
@@ -142,10 +144,19 @@ export function TextBar(props: Props) {
             </select>
           </label>
           <AlignPicker
-            label={stacked ? "Spine text place (book tops are on the left)" : "Spine text place on each book"}
-            value={props.spinePosition === "bottom" ? "left" : props.spinePosition === "top" ? "right" : "center"}
-            onChange={(value) => props.onSpinePositionChange(value === "left" ? "bottom" : value === "right" ? "top" : "middle")}
-            names={{ left: "Bottom", center: "Middle", right: "Top" }}
+            label="Spine text blocks line up by their"
+            value={props.spineAnchor === "bottom" ? "left" : props.spineAnchor === "top" ? "right" : "center"}
+            onChange={(value) => props.onSpineAnchorChange(value === "left" ? "bottom" : value === "right" ? "top" : "middle")}
+            names={{ left: "Bottoms", center: "Middles", right: "Tops" }}
+          />
+          <Slider
+            label={stacked ? "Spine text position (along the pile)" : "Spine text position (up the spines)"}
+            value={props.spinePositionPct}
+            min={0}
+            max={100}
+            step={1}
+            display={positionLabel(props.spinePositionPct)}
+            onChange={props.onSpinePositionChange}
           />
           {props.spineDirection === "across" ? (
             <AlignPicker label="Spine text alignment" value={props.spineAlign} onChange={props.onSpineAlignChange} />

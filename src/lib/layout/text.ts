@@ -18,8 +18,8 @@ export type SpineTextMode = "none" | "custom" | "title" | "number" | "roman";
  */
 export type SpineTextDirection = "down" | "up" | "across";
 
-/** Where spine text sits along each book: near its top, in the middle, or near its bottom. */
-export type SpineTextPosition = "top" | "middle" | "bottom";
+/** Which edge of every spine's text block sits on the shared line: their tops, middles or bottoms. */
+export type SpineTextAnchor = "top" | "middle" | "bottom";
 
 /** How lines of text line up with each other (and, for the title on a shelf, across the row). */
 export type TextAlign = "left" | "center" | "right";
@@ -203,4 +203,27 @@ export function spineLabel(
     case "roman":
       return toRoman(bookIndex + 1);
   }
+}
+
+/**
+ * The line (in book coordinates, up the books) that every spine's text block lines up on, so the
+ * blocks align with each other across the set. `anchor` says which edge of each block sits on it;
+ * `positionPct` slides it from as low as possible (0) to as high as possible (100) while the
+ * longest block (`blockMm` along the book) stays inside the band every book shares, `insetMm` from its ends.
+ */
+export function spineTextLine(
+  stack: Stack,
+  blockMm: number,
+  positionPct: number,
+  anchor: SpineTextAnchor,
+  insetMm: number,
+): number {
+  const band = titleBand(stack);
+  const low = band.bottom + insetMm;
+  const high = band.top - insetMm;
+  const offset = anchor === "bottom" ? 0 : anchor === "middle" ? blockMm / 2 : blockMm;
+  const lowest = low + offset;
+  const highest = high - blockMm + offset;
+  if (highest < lowest) return (lowest + highest) / 2;
+  return lowest + ((highest - lowest) * positionPct) / 100;
 }

@@ -18,6 +18,7 @@ import {
   shouldSuggestSpineWrap,
   spineLabel,
   spineTextBox,
+  spineTextLine,
   titleCenter,
   validateBooks,
   viewArea,
@@ -29,7 +30,7 @@ import {
   type Product,
   type SpineTextDirection,
   type SpineTextMode,
-  type SpineTextPosition,
+  type SpineTextAnchor,
   type TextAlign,
   type Stack,
   type TextFit,
@@ -65,7 +66,6 @@ export function Designer() {
   const [inchesAccepted, setInchesAccepted] = useState(false);
   const [books, setBooks] = useState<DesignerBook[]>(STARTING_BOOKS);
   const [product, setProduct] = useState<Product>("fullCover");
-  const [fillColor, setFillColor] = useState("#3a1420");
   const [artwork, setArtwork] = useState<Artwork>(SAMPLE_ARTWORK);
   const [rawPlacement, setRawPlacement] = useState<Placement | null>(null);
   const [lowResAccepted, setLowResAccepted] = useState(false);
@@ -82,7 +82,8 @@ export function Designer() {
   const [textBorder, setTextBorder] = useState(true);
   const [borderColor, setBorderColor] = useState("#d6ad6b");
   const [coverColor, setCoverColor] = useState("#3a1420");
-  const [spinePosition, setSpinePosition] = useState<SpineTextPosition>("bottom");
+  const [spineAnchor, setSpineAnchor] = useState<SpineTextAnchor>("bottom");
+  const [spinePositionPct, setSpinePositionPct] = useState(0);
   const [customTextMessage, setCustomTextMessage] = useState<{ id: number; text: string } | null>(null);
   const [titleMessage, setTitleMessage] = useState<string | null>(null);
   const [spineMessage, setSpineMessage] = useState<string | null>(null);
@@ -332,6 +333,16 @@ export function Designer() {
     </div>
   );
 
+  // All spine text blocks line up on one line; the longest block decides how far it can slide.
+  const spineMeasured = spineLabels.map((label, index) =>
+    stack.spines[index] ? measureSpineTextMm(label, font, spineSizeMm, spineDirection, spineSpace(stack.spines[index], stack)) : null,
+  );
+  const longestSpineBlockMm = Math.max(
+    0,
+    ...spineMeasured.map((measured, index) => (spineLabels[index] && measured?.lines ? measured.box.heightMm : 0)),
+  );
+  const spineLineMm = spineTextLine(stack, longestSpineBlockMm, spinePositionPct, spineAnchor, SPINE_TEXT_INSET_MM);
+
   const sceneProps = {
     stack,
     artwork,
@@ -339,12 +350,10 @@ export function Designer() {
     font,
     textColor,
     title: titleBlock,
-    spineLines: spineLabels.map(
-      (label, index) =>
-        (stack.spines[index] && measureSpineTextMm(label, font, spineSizeMm, spineDirection, spineSpace(stack.spines[index], stack)).lines) || [label],
-    ),
+    spineLines: spineLabels.map((label, index) => spineMeasured[index]?.lines ?? [label]),
     spineAlign,
-    spinePosition,
+    spineAnchor,
+    spineLineMm,
     spineSizeMm,
     spineDirection,
   };
@@ -374,8 +383,10 @@ export function Designer() {
             onSpineSizeChange={changeSpineSize}
             onSpineDirectionChange={changeSpineDirection}
             spineAlign={spineAlign}
-            spinePosition={spinePosition}
-            onSpinePositionChange={setSpinePosition}
+            spineAnchor={spineAnchor}
+            onSpineAnchorChange={setSpineAnchor}
+            spinePositionPct={spinePositionPct}
+            onSpinePositionChange={setSpinePositionPct}
             onSpineAlignChange={setSpineAlign}
             onTitleAlignChange={(align) => setTitle((current) => ({ ...current, align }))}
             onTitleRowAlignChange={(rowAlign) => setTitle((current) => ({ ...current, rowAlign }))}
@@ -470,14 +481,12 @@ export function Designer() {
         {...sceneProps}
         product={product}
         settings={settings}
-        fillColor={fillColor}
         textBorder={textBorder}
         borderColor={borderColor}
         coverColor={coverColor}
         onBorderColorChange={setBorderColor}
         onCoverColorChange={setCoverColor}
         onProductChange={setProduct}
-        onFillColorChange={setFillColor}
         onTextBorderChange={setTextBorder}
       />
 

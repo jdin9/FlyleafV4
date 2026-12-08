@@ -31,6 +31,7 @@ import {
   spineTextAngle,
   spineTextBox,
   textRegion,
+  spineTextLine,
   titleCenter,
   wrapText,
   toMm,
@@ -272,6 +273,17 @@ describe("text", () => {
   it("lets text carry on 2 cm past the spine onto both covers", () => {
     const shelf = computeStack(sampleBooks, settings);
     expect(textRegion(shelf.spines[0], settings)).toEqual({ left: -20, right: 62.5, bottom: 0, top: 235 });
+  });
+
+  it("lines spine text up across the books and slides it up and down", () => {
+    const shelf = computeStack(sampleBooks, settings); // all 235 tall
+    // Bottoms on the line: from 12 mm up, to as high as a 50 mm block allows (235 - 12 - 50).
+    expect(spineTextLine(shelf, 50, 0, "bottom", 12)).toBe(12);
+    expect(spineTextLine(shelf, 50, 100, "bottom", 12)).toBe(173);
+    // Tops on the line: the same blocks, measured at their tops.
+    expect(spineTextLine(shelf, 50, 0, "top", 12)).toBe(62);
+    expect(spineTextLine(shelf, 50, 100, "top", 12)).toBe(223);
+    expect(spineTextLine(shelf, 50, 50, "middle", 12)).toBe(117.5);
   });
 
   it("turns spine text to the chosen direction", () => {

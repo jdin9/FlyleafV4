@@ -5,7 +5,7 @@ import {
   type Placement,
   type SpineTextDirection,
   type Stack,
-  type SpineTextPosition,
+  type SpineTextAnchor,
   type TextAlign,
 } from "@/lib/layout";
 import type { CoverFont } from "./fonts";
@@ -27,7 +27,10 @@ export type SceneProps = {
   spineSizeMm: number;
   spineDirection: SpineTextDirection;
   spineAlign: TextAlign;
-  spinePosition: SpineTextPosition;
+  /** Which edge of each spine's text block sits on the shared line. */
+  spineAnchor: SpineTextAnchor;
+  /** The shared line, in book coordinates (mm up the books), from `spineTextLine`. */
+  spineLineMm: number;
 };
 
 type SceneTextProps = SceneProps & {
@@ -96,21 +99,18 @@ export function SceneText(props: SceneTextProps) {
         const angle = spineTextAngle(orientation, direction);
         const lineMm = props.spineSizeMm * LINE_HEIGHT;
         const middle = (spine.leftMm + spine.rightMm) / 2;
-        // Along the book: near the bottom, the middle, or near the top of this book.
-        const position = props.spinePosition;
-        const bookBottom = spine.bottomMm + SPINE_TEXT_INSET_MM;
-        const bookTop = spine.bottomMm + spine.heightMm - SPINE_TEXT_INSET_MM;
-        const bookMiddle = spine.bottomMm + spine.heightMm / 2;
+        // Every spine's text block lines up on one shared line, by its top, middle or bottom.
+        const position = props.spineAnchor;
+        const along = props.spineLineMm;
 
         if (direction !== "across") {
-          // Along the spine: each line lines up at the chosen end (or middle) of the book, and the lines sit
+          // Along the spine: each line lines up on the shared line by its top, middle or bottom end, and the lines sit
           // side by side across the spine, the first line on the right when reading downward.
           const sign = direction === "down" ? 1 : -1;
           return (
             <g key={spine.index}>
               {lines.map((line, lineIndex) => {
                 const x = middle + sign * ((lines.length - 1) / 2 - lineIndex) * lineMm;
-                const along = position === "bottom" ? bookBottom : position === "top" ? bookTop : bookMiddle;
                 const anchor = pointToView({ xMm: x, yMm: along }, orientation);
                 return (
                   <text
@@ -136,7 +136,7 @@ export function SceneText(props: SceneTextProps) {
           );
         }
 
-        // Across the spine: up to three lines, stacked upward from near the bottom of the book.
+        // Across the spine: up to three lines, stacked up the book from the shared line.
         const x =
           props.spineAlign === "left"
             ? spine.leftMm + SPINE_EDGE_MM
@@ -147,10 +147,9 @@ export function SceneText(props: SceneTextProps) {
           <g key={spine.index}>
             {lines.map((line, lineIndex) => {
               const blockMm = lines.length * lineMm;
-              const blockBottom =
-                position === "bottom" ? bookBottom : position === "top" ? bookTop - blockMm : bookMiddle - blockMm / 2;
-              const along = blockBottom + (lines.length - lineIndex - 0.5) * lineMm;
-              const anchor = pointToView({ xMm: x, yMm: along }, orientation);
+              const blockBottom = position === "bottom" ? along : position === "top" ? along - blockMm : along - blockMm / 2;
+              const lineCenter = blockBottom + (lines.length - lineIndex - 0.5) * lineMm;
+              const anchor = pointToView({ xMm: x, yMm: lineCenter }, orientation);
               return (
                 <text
                   key={lineIndex}

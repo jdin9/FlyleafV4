@@ -50,7 +50,7 @@ Customers must have a **verified account** to save a design or place an order. T
 
 | Product | What gets printed for each book |
 |---|---|
-| **Full cover** | Back cover + spine + front cover. The picture carries on past the covers out to the sheet edge; any paper it doesn't reach is filled with a **customer-chosen colour** (no separate flaps in this version). |
+| **Full cover** | Back cover + spine + front cover. The picture carries on past the covers out to the sheet edge; any paper it doesn't reach stays **white** (no separate flaps in this version). |
 | **Spine wrap** | The artwork covers the spine plus a **2 cm wrap** onto each cover. It still prints on paper for the **whole cover** (same paper size as a full cover) and wraps the whole book: past the wrap, the front and back covers are a plain **cover colour** the customer picks. (Designing the covers themselves can come in a later version.) |
 
 ### 3.2 Delivery
@@ -95,7 +95,7 @@ When covers are **different per book**, the design has a set number of books, or
 - **Required:** title (up to 100 characters), the spine and cover modes, and every artwork file those modes need. For example, a Collection needs one wide spine image plus front and back art for each book.
 - **Optional:** tags (up to 20), listing photos (one main plus extras).
 - **Feature toggles** for each design decide which customer options appear: large title, custom spine text, auto book titles, numbers or Roman numerals, spine wrap allowed, full cover allowed.
-- **Default fill colour** for the leftover paper (the customer can change it).
+- **Default cover colour** for spine wraps (the customer can change it).
 - **Draft or Published.** Publishing is blocked until every required file is uploaded.
 - Uploaded images are checked for resolution when they're added.
 
@@ -170,9 +170,9 @@ All text styles share one **font list** (about 10 curated, print-tested fonts) a
 - **Wrapping:** the large title wraps onto as many lines as it needs to fit across the spines (the customer can also press Enter for a new line). Spine text wraps onto **up to 3 lines** in any direction: across the spine it wraps at the spine's width (lines stack up the book); along the spine it wraps at the book's length (lines sit side by side across the spine).
 - **Alignment:** the title has two settings: **text alignment** (how its lines line up with each other: left, centre, right) and **place on the books** (left end, middle or right end of the row; bottom, middle or top of a pile). Lines of spine text written across the spine can also line up left, centre or right.
 - **Text past the spine:** on the print sheets, text that runs past a spine (like the title across the set) carries on **2 cm onto the back and front covers**, the same as a spine wrap, for both products. Each book's own spine text stays on its spine.
-- **Spine text place:** **bottom, middle or top** of each book (along the book), for every direction.
+- **Spine text lining up:** every spine's text block lines up with the others on one shared line, by their **tops, middles or bottoms**, and a **position slider** slides that line up and down the spines (as far as the longest block allows, staying inside the shortest book).
 - **Text border** (on by default, a checkbox, with its own **colour picker**): a fine line running the height of each book, just inside where the text area ends (2 cm onto each cover).
-- **Print settings sit just above the print preview:** what gets printed (Full cover / Spine wrap), the edge colour (full cover) or cover colour (spine wrap), and the text border, so customers see the effect as they change them. Uploading artwork stays in step 1 at the top.
+- **Print settings sit just above the print preview:** what gets printed (Full cover / Spine wrap), the cover colour (spine wrap), and the text border, so customers see the effect as they change them. Uploading artwork stays in step 1 at the top.
 - On the design screen the text controls sit in a **slim bar just above the preview**: font (a drop-down showing each font in its own typeface), colour, title, and spine text, with a **Text settings** drop-down for sizes, position, direction and alignment.
 - Spine text automatically fits each spine's width and stays within the shortest book's height.
 - If text won't fit, **block the change and explain why**. Text is never cut off silently.
@@ -182,7 +182,7 @@ All text styles share one **font list** (about 10 curated, print-tested fonts) a
 
 1. **Flat editing view:** all spines side by side, with see-through outlines, the gaps, green fold lines and the **SAMPLE** watermark. Artwork that won't print is shown lightly greyed out.
 2. **Shelf mockup:** a realistic "on the shelf" picture of the finished set.
-3. **Print sheet preview:** each sheet exactly as it will print, watermarked **SAMPLE**, shown below the designer: back cover, spine and front cover, fold marks and the order label. On full covers the picture runs right out to the paper's edges; the edge colour only fills paper the picture doesn't reach. Text carries on 2 cm past the spine onto each cover and no further. This is the proof the customer approves at checkout.
+3. **Print sheet preview:** each sheet exactly as it will print, watermarked **SAMPLE**, shown below the designer: back cover, spine and front cover, fold marks and the order label. On full covers the picture runs right out to the paper's edges; paper it doesn't reach stays white. Text carries on 2 cm past the spine onto each cover and no further. This is the proof the customer approves at checkout.
 
 ### 5.7 Saving
 
@@ -204,7 +204,7 @@ All text styles share one **font list** (about 10 curated, print-tested fonts) a
 - **One cover per sheet.**
 - Each sheet shows:
   - the cover centred, with **green fold lines** at the spine and cover edges
-  - the picture continues to the sheet edge; any paper it doesn't reach gets the chosen colour
+  - the picture continues to the sheet edge; any paper it doesn't reach stays white
   - the **order number and book number** in the top-left corner
   - the ISBN or book label, if there is one
 - **Proofs and production files are drawn by the same code** as the on-screen print preview, so what customers approve is what prints.
@@ -294,9 +294,9 @@ Customers can reply to any email, and replies reach the owner.
 - `settings`: one row with `pdf_enabled` (default false), the gap, clearances, fees, flat shipping, DPI level, community threshold and video links
 - `paper_sizes`: name, width_mm, height_mm, print_price, digital_price, active
 - `fonts`: name, file, active
-- `designs`: title, spine mode, cover mode, book count or repeat rule, status (draft/published), tags, toggles, default fill colour, version, owner (admin now, sellers later)
+- `designs`: title, spine mode, cover mode, book count or repeat rule, status (draft/published), tags, toggles, default cover colour, version, owner (admin now, sellers later)
 - `design_assets`: design, role (spine / front / back / listing photo), book index (for per-book art), file, pixel size, placement
-- `saved_designs`: owner, name, product (full cover / spine wrap), design or uploaded artwork, placement, text settings, fill colour, unit preference, design version used
+- `saved_designs`: owner, name, product (full cover / spine wrap), design or uploaded artwork, placement, text settings, cover colour, text border on/off and colour, unit preference, design version used
 - `saved_design_books`: saved design, position, isbn, title, height_mm, spine_mm, cover_mm, custom text
 - `orders`: owner, design snapshot (frozen copy), delivery type, price breakdown (frozen), Stripe ids, status, shipping address, tracking
 - `order_sheets`: order, book, paper size, print file, proof image
@@ -311,7 +311,7 @@ Customers can reply to any email, and replies reach the owner.
 | # | Topic | Decision |
 |---|---|---|
 | 1 | Large-title limit | **500 characters** |
-| 2 | Flaps | **No flaps in this version.** The picture runs to the sheet edge; paper it doesn't reach is filled with a customer-chosen colour. |
+| 2 | Flaps | **No flaps in this version.** The picture runs to the sheet edge; paper it doesn't reach stays white. |
 | 3 | Fold marks on prints | **Green lines** |
 | 4 | Paper | **28 lb colour** |
 | 5 | Shipping / fulfilment | **Open.** The owner may hand printing and shipping to a print shop. Flat rate until decided. |
