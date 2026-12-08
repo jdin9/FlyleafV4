@@ -188,7 +188,7 @@ All text styles share one **font list** (about 10 curated, print-tested fonts) a
 | **Numbers / Roman numerals** | 1, 2, 3… or I, II, III… on each spine |
 
 - The **large title always reads level** on screen, standing or stacked. When stacked it must fit within the band every book shares (the shortest book's length).
-- **Small spine text direction:** *reads top to bottom* (the usual English spine; level when stacked), *reads bottom to top*, or *across the spine* (upright on a standing book).
+- **Small spine text direction:** *across the spine* (upright on a standing book; **the default for new designs**), *reads top to bottom* (the usual English spine; level when stacked), or *reads bottom to top*.
 - **Wrapping:** the large title wraps onto as many lines as it needs to fit across the spines (the customer can also press Enter for a new line). Spine text wraps onto **up to 3 lines** in any direction: across the spine it wraps at the spine's width (lines stack up the book); along the spine it wraps at the book's length (lines sit side by side across the spine).
 - **Alignment:** the title has two settings: **text alignment** (how its lines line up with each other: left, centre, right) and **place on the books** (left end, middle or right end of the row; bottom, middle or top of a pile). Lines of spine text written across the spine can also line up left, centre or right.
 - **Text past the spine:** on the print sheets, text that runs past a spine (like the title across the set) carries on **2 cm onto the back and front covers**, the same as a spine wrap, for both products. Each book's own spine text stays on its spine.

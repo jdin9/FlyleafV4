@@ -48,7 +48,7 @@ export const DEFAULT_SAVED_DESIGN: SavedDesign = {
   fontKey: "playfair",
   textColor: "#f3e8de",
   title: { text: "", sizeMm: 12, positionPct: 55, align: "center", rowAlign: "center" },
-  spine: { mode: "roman", sizeMm: 7, direction: "down", align: "center", anchor: "bottom", positionPct: 0 },
+  spine: { mode: "roman", sizeMm: 7, direction: "across", align: "center", anchor: "bottom", positionPct: 0 },
   textBorder: true,
   borderColor: "#d6ad6b",
   coverColor: "#3a1420",

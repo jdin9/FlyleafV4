@@ -140,9 +140,9 @@ export function TextBar(props: Props) {
               value={props.spineDirection}
               onChange={(event) => props.onSpineDirectionChange(event.target.value as SpineTextDirection)}
             >
+              <option value="across">Across the spine</option>
               <option value="down">Reads top to bottom</option>
               <option value="up">Reads bottom to top</option>
-              <option value="across">Across the spine</option>
             </select>
           </label>
           <AlignPicker
