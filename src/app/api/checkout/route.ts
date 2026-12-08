@@ -94,15 +94,19 @@ export async function POST(request: Request) {
     return problem(500, "We couldn't start your order. Please try again.");
   }
 
+  let step = "saving a copy of the picture";
   try {
     // Freeze the artwork and the proof the customer is approving.
     const files = admin.storage.from(ORDER_BUCKET);
     const artworkUpload = await files.upload(printDesign.artworkPath, artwork, { contentType: extension === "png" ? "image/png" : "image/jpeg" });
     if (artworkUpload.error) throw artworkUpload.error;
+    step = "making the proof";
     const proof = await makeOrderPdf(order, "proof", artwork);
+    step = "saving the proof";
     const proofUpload = await files.upload(orderProofPath(orderId), proof, { contentType: "application/pdf" });
     if (proofUpload.error) throw proofUpload.error;
 
+    step = "saving the agreements";
     const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || null;
     const userAgent = request.headers.get("user-agent")?.slice(0, 400) ?? null;
     const agreements = await admin.from("order_agreements").insert(
@@ -110,6 +114,7 @@ export async function POST(request: Request) {
     );
     if (agreements.error) throw agreements.error;
 
+    step = "opening Stripe";
     const origin = new URL(request.url).origin;
     const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = quote.price.lines
       .filter((line) => line.label !== "Shipping" && line.cents > 0)
@@ -144,13 +149,18 @@ export async function POST(request: Request) {
     );
     if (!session.url) throw new Error("Stripe returned no checkout page");
 
+    step = "saving the Stripe link";
     const saveSession = await admin.from("orders").update({ stripe_session_id: session.id }).eq("id", orderId);
     if (saveSession.error) throw saveSession.error;
     return Response.json({ url: session.url, orderId });
   } catch (cause) {
-    console.error("Checkout failed", cause);
+    console.error(`Checkout failed while ${step}`, cause);
     await removeOrderFiles(orderId).catch(() => undefined);
     await admin.from("orders").delete().eq("id", orderId);
-    return problem(500, "We couldn't open the payment page. Please try again in a moment.");
+    // Admins see what went wrong, to fix setup problems without digging through logs.
+    const { data: profile } = await admin.from("profiles").select("role").eq("id", user.id).maybeSingle();
+    const detail = cause instanceof Error ? cause.message : typeof cause === "object" && cause && "message" in cause ? String(cause.message) : String(cause);
+    const forAdmin = profile?.role === "admin" ? ` (Admin only: failed while ${step}: ${detail})` : "";
+    return problem(500, `We couldn't open the payment page. Please try again in a moment.${forAdmin}`);
   }
 }
