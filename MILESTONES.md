@@ -78,7 +78,7 @@ The full product rules are in [SPEC.md](./SPEC.md).
 - [ ] Google sign-in: in Google Cloud → Google Auth Platform → **Branding**, add the logo, home page, privacy and terms links, and the new domain under Authorized domains; add the domain to the web client's JavaScript origins; then **Audience → Publish app**. It's in "Testing" until then, so only listed test users can use Google sign-in.
 - [ ] Optional: a custom Supabase auth domain, so Google's screen says Flyleaf Frames instead of the supabase.co address.
 - [ ] Connect Resend for sign-in and order emails (Supabase's built-in sender is heavily rate-limited).
-- [ ] Switch Stripe from test mode to live keys.
+- [ ] Switch Stripe from test mode to live keys: a live restricted key and a live webhook (same steps as the test ones), pasted into Vercel in place of the test values, then redeploy.
 - [ ] Deploy workflow: stop pushing straight to `main`; use preview branches and merge only after approval (see CLAUDE.md).
 
 ### Later

@@ -248,6 +248,7 @@ PDF order     = base fee + (sheets × digital price for each sheet's size)   ←
 - A placed order **keeps the prices it was charged**, even if the admin changes prices later.
 - **No refunds** for covers made to the customer's own measurements. This is in the terms and in the checkout agreement (§2.1).
 - Currency: **CAD only**.
+- **Sales tax: none for now.** Flyleaf Frames is under the $30,000 GST/HST small-supplier threshold and not registered, so no tax is added. If sales pass the threshold (or the owner registers), turn on Stripe Tax with the registration number (§12 #9).
 
 ---
 
@@ -340,3 +341,5 @@ Customers can reply to any email, and replies reach the owner.
 | 6 | Refunds for wrong measurements | **No refunds.** Customers agree to this at checkout. |
 | 7 | Videos | The **owner records** a how-to-measure video and a how-to-fold video |
 | 8 | Copyright and trademarks | **Printed:** only public-domain titles and images the customer owns or that are generic. **Copyrighted titles or images:** PDF download for personal use only. Enforced by a checkout promise, admin approval of every printed order, a protected-names warning, and the terms (§3.3). Get a quick legal check before launch, since even PDFs of protected material carry some risk. |
+| 9 | Sales tax (GST/HST) | **None for now:** under the $30,000/year small-supplier threshold, not registered. Watch the total over any four quarters in a row; once it passes $30,000, register and turn on Stripe Tax. |
+| 10 | Stripe products | **Payments (Checkout + webhook) only.** Invoicing: send one-offs from the Stripe dashboard. Connect: only when outside sellers arrive. Identity: not used. |
