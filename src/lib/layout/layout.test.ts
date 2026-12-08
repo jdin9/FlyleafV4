@@ -348,7 +348,7 @@ describe("print sheets", () => {
 
   it("centres the cover and places the green fold lines", () => {
     const choice = choosePaper(flatCoverSize(book), DEFAULT_PAPER_SIZES, settings)!;
-    const sheet = layoutSheet(book, choice);
+    const sheet = layoutSheet(book, choice, settings);
     const left = (431.8 - 340) / 2;
     expect(sheet.cover.x).toBeCloseTo(left);
     expect(sheet.foldLinesX.map((x) => Number(x.toFixed(2)))).toEqual(

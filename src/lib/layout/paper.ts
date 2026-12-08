@@ -86,7 +86,7 @@ export type SheetLayout = PaperChoice & {
   label: { x: number; y: number; sizeMm: number } | null;
 };
 
-export function layoutSheet(spine: PlacedSpine, choice: PaperChoice): SheetLayout {
+export function layoutSheet(spine: PlacedSpine, choice: PaperChoice, settings: LayoutSettings): SheetLayout {
   const size = flatCoverSize(spine);
   const side = spine.coverMm;
   const x = (choice.sheetWidthMm - size.widthMm) / 2;
@@ -96,7 +96,8 @@ export function layoutSheet(spine: PlacedSpine, choice: PaperChoice): SheetLayou
     cover: { x, y, widthMm: size.widthMm, heightMm: size.heightMm },
     foldLinesX: [x, x + side, x + side + spine.spineMm, x + size.widthMm],
     foldLinesY: [y, y + size.heightMm],
-    label: labelPlace(x, y),
+    // The picture reaches a little above the cover, so the label keeps below that line.
+    label: labelPlace(x, y - settings.topClearanceMm),
   };
 }
 
@@ -110,8 +111,8 @@ export const LABEL_PADDING_MM = 0.6;
  * The label sits in the top margin, starting a little past the back cover's left edge (so it
  * clears the fold mark there), sized to fit the margin with room to spare.
  */
-function labelPlace(coverX: number, coverY: number): SheetLayout["label"] {
-  const sizeMm = Math.min(LABEL_MAX_SIZE_MM, coverY - 2 * LABEL_PADDING_MM - 1);
+function labelPlace(coverX: number, spaceMm: number): SheetLayout["label"] {
+  const sizeMm = Math.min(LABEL_MAX_SIZE_MM, spaceMm - 2 * LABEL_PADDING_MM - 1);
   if (sizeMm < LABEL_MIN_SIZE_MM) return null;
-  return { x: coverX + 3, y: coverY / 2, sizeMm };
+  return { x: coverX + 3, y: spaceMm / 2, sizeMm };
 }

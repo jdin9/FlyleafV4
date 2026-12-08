@@ -219,13 +219,13 @@ export function buildSheet(
 
   const art = imageRect(design.placement, design.image);
   // Full covers: the picture runs off the left and right edges of the paper (past the covers), but
-  // stops at the top and bottom of the book, leaving a white strip there for the fold marks.
+  // leaves a white strip above and below for the fold marks and label.
   // Spine wraps: the picture covers the spine and 2 cm each side.
+  // Either way it starts exactly at the bottom of the book and goes a little past the top
+  // (`topClearanceMm`), so a sheet glued on slightly low still covers the top edge.
   const region = coverRegion(spine);
-  const pictureArea =
-    design.product === "fullCover"
-      ? toView({ ...region, left: region.left - OFF_THE_PAPER_MM, right: region.right + OFF_THE_PAPER_MM }, orientation)
-      : toView(printedRegion(spine, "spineWrap", settings), orientation);
+  const reach = design.product === "fullCover" ? { left: region.left - OFF_THE_PAPER_MM, right: region.right + OFF_THE_PAPER_MM } : printedRegion(spine, "spineWrap", settings);
+  const pictureArea = toView({ left: reach.left, right: reach.right, bottom: region.bottom, top: region.top + settings.topClearanceMm }, orientation);
   shapes.push({
     kind: "image",
     x: art.left,

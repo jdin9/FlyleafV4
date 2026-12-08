@@ -27,7 +27,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
 export const LAYOUT_LIMITS: Record<keyof LayoutSettings, { label: string; min: number; max: number }> = {
   spineGapMm: { label: "Gap between spines (mm)", min: 0, max: 10 },
   spineWrapMm: { label: "Spine wrap onto each cover (mm)", min: 5, max: 60 },
-  topClearanceMm: { label: "Artwork above the tallest book (mm)", min: 0, max: 20 },
+  topClearanceMm: { label: "Picture past the top of each book (mm)", min: 0, max: 10 },
   sideClearanceMm: { label: "Artwork past the outer edges (mm)", min: 0, max: 20 },
   minDpi: { label: "Lowest sharp print resolution (DPI)", min: 72, max: 600 },
   sheetMarginMm: { label: "Blank margin around each sheet (mm)", min: 0, max: 25 },

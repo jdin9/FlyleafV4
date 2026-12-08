@@ -6,7 +6,7 @@ export type LayoutSettings = {
   spineGapMm: number;
   /** How far a spine wrap continues onto each cover (SPEC: 2 cm). */
   spineWrapMm: number;
-  /** Artwork must reach at least this far above the tallest book. */
+  /** The printed picture goes this far past the top of each book (wiggle room when gluing). */
   topClearanceMm: number;
   /** Artwork must reach at least this far past the outer printed edges, left and right. */
   sideClearanceMm: number;

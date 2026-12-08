@@ -47,7 +47,7 @@ function setup(arrangement: Arrangement = { orientation: "standing", align: "rig
   };
   const spine = stack.spines[1];
   const choice = choosePaper(flatCoverSize(spine), DEFAULT_PAPER_SIZES, DEFAULT_SETTINGS)!;
-  const sheet = layoutSheet(spine, choice);
+  const sheet = layoutSheet(spine, choice, DEFAULT_SETTINGS);
   return { stack, spine, sheet, design };
 }
 
@@ -119,7 +119,9 @@ describe("sheet drawing", () => {
       (shape) => shape.kind === "image",
     );
     if (fullImage?.kind !== "image" || !fullImage.clip) throw new Error("full cover picture should be clipped");
-    expect(fullImage.clip.height).toBeCloseTo(full.spine.heightMm);
+    // Exactly the bottom of the book, and 2 mm past the top.
+    expect(fullImage.clip.height).toBeCloseTo(full.spine.heightMm + 2);
+    expect(-(fullImage.clip.y + fullImage.clip.height)).toBeCloseTo(full.spine.bottomMm);
     expect(fullImage.clip.width).toBeGreaterThan(full.sheet.sheetWidthMm);
 
     const wrap = setup(undefined, "spineWrap");
@@ -136,7 +138,8 @@ describe("sheet drawing", () => {
     expect(marks.length).toBeGreaterThan(0);
     for (const mark of marks) if (mark.kind === "line") expect(mark.x1).toBe(mark.x2);
     const box = drawing.shapes.find((shape) => shape.kind === "rect" && shape.fill === "#ffffff" && shape.y > 0);
-    expect(box?.kind === "rect" && box.y + box.height).toBeLessThanOrEqual(sheet.cover.y);
+    // Clear of the picture, which reaches 2 mm above the cover.
+    expect(box?.kind === "rect" && box.y + box.height).toBeLessThanOrEqual(sheet.cover.y - DEFAULT_SETTINGS.topClearanceMm);
     expect(box?.kind === "rect" && box.x).toBeGreaterThan(sheet.cover.x);
   });
 
