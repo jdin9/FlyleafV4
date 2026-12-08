@@ -4,12 +4,10 @@ import { useRef, useState } from "react";
 import type { Product } from "@/lib/layout";
 import { Spinner } from "./Preview";
 import type { Artwork } from "./types";
-import { Agreement, Notice, Section, Segmented, smallButtonClass } from "./ui";
+import { Agreement, Notice, Section, smallButtonClass } from "./ui";
 
 type Props = {
-  product: Product;
   artwork: Artwork;
-  fillColor: string;
   dpi: number | null;
   minDpi: number;
   lowResAccepted: boolean;
@@ -17,7 +15,6 @@ type Props = {
   loading: boolean;
   onLoadingChange: (loading: boolean) => void;
   onProductChange: (product: Product) => void;
-  onFillColorChange: (color: string) => void;
   onArtworkChange: (artwork: Artwork) => void;
   onLowResAcceptedChange: (accepted: boolean) => void;
   onDismissSpineWrapSuggestion: () => void;
@@ -26,7 +23,7 @@ type Props = {
 };
 
 export function ArtworkPanel(props: Props) {
-  const { product, artwork, dpi, minDpi } = props;
+  const { artwork, dpi, minDpi } = props;
   const fileInput = useRef<HTMLInputElement>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const isLowRes = dpi !== null && dpi < minDpi;
@@ -64,17 +61,7 @@ export function ArtworkPanel(props: Props) {
   }
 
   return (
-    <Section title="1. Cover & artwork" description="Choose what gets printed, then place your picture on the preview.">
-      <Segmented
-        label="Product"
-        value={product}
-        onChange={props.onProductChange}
-        options={[
-          { value: "fullCover", label: "Full cover", hint: "back, spine & front" },
-          { value: "spineWrap", label: "Spine wrap", hint: "spine + 2 cm each side" },
-        ]}
-      />
-
+    <Section title="1. Your artwork" description="Upload your picture, then drag it on the preview to place it.">
       {props.suggestSpineWrap ? (
         <Notice tone="warning">
           <p>This picture isn&rsquo;t big enough to print full covers sharply, but it would work well as spine wraps.</p>
@@ -156,21 +143,6 @@ export function ArtworkPanel(props: Props) {
         )
       ) : null}
 
-      {product === "fullCover" ? (
-        <label className="flex items-center justify-between gap-3 text-sm">
-          <span>
-            Edge colour
-            <span className="block text-xs text-ash">Fills any paper your picture doesn’t reach.</span>
-          </span>
-          <input
-            type="color"
-            value={props.fillColor}
-            onChange={(event) => props.onFillColorChange(event.target.value)}
-            className="h-9 w-14 cursor-pointer border border-line bg-transparent"
-            aria-label="Edge colour"
-          />
-        </label>
-      ) : null}
     </Section>
   );
 }

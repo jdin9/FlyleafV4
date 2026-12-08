@@ -6,6 +6,7 @@ import {
   choosePaper,
   flatCoverSize,
   layoutSheet,
+  pointToView,
   printedRegion,
   textRegion,
   toView,
@@ -15,12 +16,22 @@ import {
   type SheetLayout,
 } from "@/lib/layout";
 import { SceneArtwork, SceneText, type SceneProps } from "./Scene";
+import { Segmented } from "./ui";
 
 type Props = SceneProps & {
   product: Product;
   settings: LayoutSettings;
   fillColor: string;
+  /** Draw a thin line where the text area ends, 2 cm onto each cover. */
+  textBorder: boolean;
+  onProductChange: (product: Product) => void;
+  onFillColorChange: (color: string) => void;
+  onTextBorderChange: (on: boolean) => void;
 };
+
+/** The border sits this far inside the edge of the text area, so it never lands on a cut edge. */
+const TEXT_BORDER_INSET_MM = 1;
+const TEXT_BORDER_WIDTH_MM = 0.5;
 
 /**
  * A preview of the print sheet for every book (SPEC §6): back cover, spine and front cover cut from
@@ -36,6 +47,47 @@ export function SheetPreviews(props: Props) {
         One sheet per book, as it will be printed: back cover on the left, spine in the middle, front cover on the right.
         Green marks show where to fold. On full covers the picture carries on past the cover to the edge of the paper. The SAMPLE mark is removed once you order.
       </p>
+      <div className="mt-3 flex flex-wrap items-end gap-x-6 gap-y-3 border-y border-line py-3">
+        <div className="flex min-w-64 flex-col gap-1">
+          <span className="text-xs text-ash">What gets printed</span>
+          <Segmented
+            label="Product"
+            value={product}
+            onChange={props.onProductChange}
+            options={[
+              { value: "fullCover", label: "Full cover", hint: "back, spine & front" },
+              { value: "spineWrap", label: "Spine wrap", hint: "spine + 2 cm each side" },
+            ]}
+          />
+        </div>
+        {product === "fullCover" ? (
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="color"
+              value={props.fillColor}
+              onChange={(event) => props.onFillColorChange(event.target.value)}
+              className="h-8 w-10 cursor-pointer border border-line bg-transparent"
+              aria-label="Edge colour"
+            />
+            <span>
+              Edge colour
+              <span className="block text-xs text-ash">Fills any paper your picture doesn&rsquo;t reach.</span>
+            </span>
+          </label>
+        ) : null}
+        <label className="flex cursor-pointer items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={props.textBorder}
+            onChange={(event) => props.onTextBorderChange(event.target.checked)}
+            className="h-4 w-4 accent-[var(--brass)]"
+          />
+          <span>
+            Text border
+            <span className="block text-xs text-ash">A fine line in your text colour where the text area ends, 2 cm onto each cover.</span>
+          </span>
+        </label>
+      </div>
       <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {stack.spines.map((spine) => {
           const choice = choosePaper(flatCoverSize(spine, product, settings), DEFAULT_PAPER_SIZES, settings);
@@ -105,6 +157,7 @@ function Sheet(props: Props & { spine: PlacedSpine; sheet: SheetLayout }) {
           <SceneText {...props} hideSpines />
         </g>
         <SceneText {...props} hideTitle onlySpine={spine.index} />
+        {props.textBorder ? <TextBorder {...props} /> : null}
       </g>
 
       {/* Fold marks in the margins: the cover edges and both sides of the spine. */}
@@ -143,5 +196,20 @@ function Sheet(props: Props & { spine: PlacedSpine; sheet: SheetLayout }) {
         SAMPLE
       </text>
     </svg>
+  );
+}
+
+/** Two fine lines running the height of the book, just inside each end of the text area. */
+function TextBorder({ spine, stack, settings, textColor }: Props & { spine: PlacedSpine }) {
+  const orientation = stack.arrangement.orientation;
+  const area = textRegion(spine, settings);
+  return (
+    <g stroke={textColor} strokeWidth={TEXT_BORDER_WIDTH_MM}>
+      {[area.left + TEXT_BORDER_INSET_MM, area.right - TEXT_BORDER_INSET_MM].map((x) => {
+        const a = pointToView({ xMm: x, yMm: area.bottom }, orientation);
+        const b = pointToView({ xMm: x, yMm: area.top }, orientation);
+        return <line key={x} x1={a.xMm} y1={-a.yMm} x2={b.xMm} y2={-b.yMm} />;
+      })}
+    </g>
   );
 }

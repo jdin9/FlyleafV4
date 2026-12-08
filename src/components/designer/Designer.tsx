@@ -78,6 +78,7 @@ export function Designer() {
   const [spineAlign, setSpineAlign] = useState<TextAlign>("center");
   const [arrangement, setArrangement] = useState<Arrangement>(DEFAULT_ARRANGEMENT);
   const [uploading, setUploading] = useState(false);
+  const [textBorder, setTextBorder] = useState(true);
   const [customTextMessage, setCustomTextMessage] = useState<{ id: number; text: string } | null>(null);
   const [titleMessage, setTitleMessage] = useState<string | null>(null);
   const [spineMessage, setSpineMessage] = useState<string | null>(null);
@@ -425,9 +426,7 @@ export function Designer() {
 
         <div className="flex flex-col gap-4 lg:col-start-1 lg:row-start-1">
           <ArtworkPanel
-            product={product}
             artwork={artwork}
-            fillColor={fillColor}
             dpi={dpi}
             minDpi={settings.minDpi}
             lowResAccepted={lowResAccepted}
@@ -435,7 +434,6 @@ export function Designer() {
             loading={uploading}
             onLoadingChange={setUploading}
             onProductChange={setProduct}
-            onFillColorChange={setFillColor}
             onArtworkChange={changeArtwork}
             onLowResAcceptedChange={setLowResAccepted}
             onDismissSpineWrapSuggestion={() => setSpineWrapDismissed(true)}
@@ -462,7 +460,16 @@ export function Designer() {
         </div>
       </div>
 
-      <SheetPreviews {...sceneProps} product={product} settings={settings} fillColor={fillColor} />
+      <SheetPreviews
+        {...sceneProps}
+        product={product}
+        settings={settings}
+        fillColor={fillColor}
+        textBorder={textBorder}
+        onProductChange={setProduct}
+        onFillColorChange={setFillColor}
+        onTextBorderChange={setTextBorder}
+      />
 
       <div className="lg:hidden">{orderSummary}</div>
     </main>
