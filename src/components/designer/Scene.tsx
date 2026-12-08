@@ -5,6 +5,7 @@ import {
   type Placement,
   type SpineTextDirection,
   type Stack,
+  type SpineTextPosition,
   type TextAlign,
 } from "@/lib/layout";
 import type { CoverFont } from "./fonts";
@@ -26,6 +27,7 @@ export type SceneProps = {
   spineSizeMm: number;
   spineDirection: SpineTextDirection;
   spineAlign: TextAlign;
+  spinePosition: SpineTextPosition;
 };
 
 type SceneTextProps = SceneProps & {
@@ -94,22 +96,34 @@ export function SceneText(props: SceneTextProps) {
         const angle = spineTextAngle(orientation, direction);
         const lineMm = props.spineSizeMm * LINE_HEIGHT;
         const middle = (spine.leftMm + spine.rightMm) / 2;
+        // Along the book: near the bottom, the middle, or near the top of this book.
+        const position = props.spinePosition;
+        const bookBottom = spine.bottomMm + SPINE_TEXT_INSET_MM;
+        const bookTop = spine.bottomMm + spine.heightMm - SPINE_TEXT_INSET_MM;
+        const bookMiddle = spine.bottomMm + spine.heightMm / 2;
 
         if (direction !== "across") {
-          // Along the spine: each line ends (or starts) near the bottom of the book, and the lines sit
+          // Along the spine: each line lines up at the chosen end (or middle) of the book, and the lines sit
           // side by side across the spine, the first line on the right when reading downward.
           const sign = direction === "down" ? 1 : -1;
           return (
             <g key={spine.index}>
               {lines.map((line, lineIndex) => {
                 const x = middle + sign * ((lines.length - 1) / 2 - lineIndex) * lineMm;
-                const anchor = pointToView({ xMm: x, yMm: spine.bottomMm + SPINE_TEXT_INSET_MM }, orientation);
+                const along = position === "bottom" ? bookBottom : position === "top" ? bookTop : bookMiddle;
+                const anchor = pointToView({ xMm: x, yMm: along }, orientation);
                 return (
                   <text
                     key={lineIndex}
                     x={anchor.xMm}
                     y={-anchor.yMm}
-                    textAnchor={direction === "down" ? "end" : "start"}
+                    textAnchor={
+                      position === "middle"
+                        ? "middle"
+                        : (position === "bottom") === (direction === "down")
+                          ? "end"
+                          : "start"
+                    }
                     dominantBaseline="central"
                     fontSize={props.spineSizeMm}
                     transform={`rotate(${angle} ${anchor.xMm} ${-anchor.yMm})`}
@@ -132,7 +146,10 @@ export function SceneText(props: SceneTextProps) {
         return (
           <g key={spine.index}>
             {lines.map((line, lineIndex) => {
-              const along = spine.bottomMm + SPINE_TEXT_INSET_MM + (lines.length - lineIndex - 0.5) * lineMm;
+              const blockMm = lines.length * lineMm;
+              const blockBottom =
+                position === "bottom" ? bookBottom : position === "top" ? bookTop - blockMm : bookMiddle - blockMm / 2;
+              const along = blockBottom + (lines.length - lineIndex - 0.5) * lineMm;
               const anchor = pointToView({ xMm: x, yMm: along }, orientation);
               return (
                 <text

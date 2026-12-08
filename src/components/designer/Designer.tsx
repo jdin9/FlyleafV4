@@ -29,6 +29,7 @@ import {
   type Product,
   type SpineTextDirection,
   type SpineTextMode,
+  type SpineTextPosition,
   type TextAlign,
   type Stack,
   type TextFit,
@@ -79,6 +80,9 @@ export function Designer() {
   const [arrangement, setArrangement] = useState<Arrangement>(DEFAULT_ARRANGEMENT);
   const [uploading, setUploading] = useState(false);
   const [textBorder, setTextBorder] = useState(true);
+  const [borderColor, setBorderColor] = useState("#d6ad6b");
+  const [coverColor, setCoverColor] = useState("#3a1420");
+  const [spinePosition, setSpinePosition] = useState<SpineTextPosition>("bottom");
   const [customTextMessage, setCustomTextMessage] = useState<{ id: number; text: string } | null>(null);
   const [titleMessage, setTitleMessage] = useState<string | null>(null);
   const [spineMessage, setSpineMessage] = useState<string | null>(null);
@@ -340,6 +344,7 @@ export function Designer() {
         (stack.spines[index] && measureSpineTextMm(label, font, spineSizeMm, spineDirection, spineSpace(stack.spines[index], stack)).lines) || [label],
     ),
     spineAlign,
+    spinePosition,
     spineSizeMm,
     spineDirection,
   };
@@ -369,6 +374,8 @@ export function Designer() {
             onSpineSizeChange={changeSpineSize}
             onSpineDirectionChange={changeSpineDirection}
             spineAlign={spineAlign}
+            spinePosition={spinePosition}
+            onSpinePositionChange={setSpinePosition}
             onSpineAlignChange={setSpineAlign}
             onTitleAlignChange={(align) => setTitle((current) => ({ ...current, align }))}
             onTitleRowAlignChange={(rowAlign) => setTitle((current) => ({ ...current, rowAlign }))}
@@ -445,7 +452,6 @@ export function Designer() {
             issues={issues}
             unit={unit}
             inchesAccepted={inchesAccepted}
-            product={product}
             orientation={arrangement.orientation}
             customText={spineMode === "custom"}
             customTextMessage={customTextMessage}
@@ -466,6 +472,10 @@ export function Designer() {
         settings={settings}
         fillColor={fillColor}
         textBorder={textBorder}
+        borderColor={borderColor}
+        coverColor={coverColor}
+        onBorderColorChange={setBorderColor}
+        onCoverColorChange={setCoverColor}
         onProductChange={setProduct}
         onFillColorChange={setFillColor}
         onTextBorderChange={setTextBorder}

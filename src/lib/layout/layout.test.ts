@@ -9,6 +9,7 @@ import {
   checkTextFits,
   choosePaper,
   computeStack,
+  coverRegion,
   effectiveDpi,
   flatCoverSize,
   formatCad,
@@ -309,18 +310,18 @@ describe("print sheets", () => {
   const stack = computeStack(sampleBooks, settings);
   const book = stack.spines[1]; // 40 mm spine, 150 mm covers, 235 mm tall
 
-  it("measures the flat cover", () => {
-    expect(flatCoverSize(book, "fullCover", settings)).toEqual({ widthMm: 340, heightMm: 235 });
-    expect(flatCoverSize(book, "spineWrap", settings)).toEqual({ widthMm: 80, heightMm: 235 });
+  it("measures the whole flat cover, for either product", () => {
+    expect(flatCoverSize(book)).toEqual({ widthMm: 340, heightMm: 235 });
+    expect(coverRegion(book)).toEqual({ left: -105.5, right: 234.5, bottom: 0, top: 235 });
   });
 
   it("picks the smallest paper that fits, turning it sideways if needed", () => {
-    const full = choosePaper(flatCoverSize(book, "fullCover", settings), DEFAULT_PAPER_SIZES, settings);
+    const full = choosePaper(flatCoverSize(book), DEFAULT_PAPER_SIZES, settings);
     expect(full?.paper.id).toBe("tabloid");
     expect(full?.sheetWidthMm).toBeCloseTo(431.8);
-    const wrap = choosePaper(flatCoverSize(book, "spineWrap", settings), DEFAULT_PAPER_SIZES, settings);
-    expect(wrap?.paper.id).toBe("letter");
-    expect(wrap?.sheetHeightMm).toBeCloseTo(279.4);
+    const narrow = choosePaper({ widthMm: 80, heightMm: 235 }, DEFAULT_PAPER_SIZES, settings);
+    expect(narrow?.paper.id).toBe("letter");
+    expect(narrow?.sheetHeightMm).toBeCloseTo(279.4);
   });
 
   it("returns nothing when no paper is big enough", () => {
@@ -328,8 +329,8 @@ describe("print sheets", () => {
   });
 
   it("centres the cover and places the green fold lines", () => {
-    const choice = choosePaper(flatCoverSize(book, "fullCover", settings), DEFAULT_PAPER_SIZES, settings)!;
-    const sheet = layoutSheet(book, "fullCover", choice, settings);
+    const choice = choosePaper(flatCoverSize(book), DEFAULT_PAPER_SIZES, settings)!;
+    const sheet = layoutSheet(book, choice, settings);
     const left = (431.8 - 340) / 2;
     expect(sheet.cover.x).toBeCloseTo(left);
     expect(sheet.foldLinesX.map((x) => Number(x.toFixed(2)))).toEqual(

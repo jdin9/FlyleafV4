@@ -81,3 +81,4 @@ The full product rules are in [SPEC.md](./SPEC.md).
 ### Later
 - Outside sellers: seller sign-up, their own designs, their own fees and payouts.
 - Automatic saving, order audit history, custom watermark text, optional book flaps.
+- Spine wrap covers designed by the customer (for now they're a plain colour).

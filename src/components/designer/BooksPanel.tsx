@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { formatLength, fromMm, isValidIsbn13, toMm, type BookIssue, type Orientation, type Product, type Unit } from "@/lib/layout";
+import { formatLength, fromMm, isValidIsbn13, toMm, type BookIssue, type Orientation, type Unit } from "@/lib/layout";
 import type { DesignerBook } from "./types";
 import { Agreement, Notice, Section, Segmented, inputClass, smallButtonClass } from "./ui";
 
@@ -10,7 +10,6 @@ type Props = {
   issues: BookIssue[];
   unit: Unit;
   inchesAccepted: boolean;
-  product: Product;
   orientation: Orientation;
   /** Show a spine text box in each book (spine text mode "My own text"). */
   customText: boolean;
@@ -26,7 +25,7 @@ type Props = {
 };
 
 export function BooksPanel(props: Props) {
-  const { books, issues, unit, inchesAccepted, product } = props;
+  const { books, issues, unit, inchesAccepted } = props;
   const inputsLocked = unit === "in" && !inchesAccepted;
   const [collapsed, setCollapsed] = useState<Set<number>>(new Set());
   const allCollapsed = books.every((book) => collapsed.has(book.id));
@@ -92,7 +91,7 @@ export function BooksPanel(props: Props) {
           const isbnInvalid = book.isbn.trim() !== "" && !isValidIsbn13(book.isbn);
           const isCollapsed = collapsed.has(book.id);
           const hasProblem = bookIssues.length > 0 || isbnInvalid;
-          const sizes = [book.heightMm, book.spineMm, ...(product === "fullCover" ? [book.coverMm] : [])];
+          const sizes = [book.heightMm, book.spineMm, book.coverMm];
           const summary = sizes.every(Number.isFinite)
             ? `${sizes.map((mm) => formatLength(mm, unit).split(" ")[0]).join(" × ")} ${unit}`
             : "measurements missing";
@@ -137,9 +136,7 @@ export function BooksPanel(props: Props) {
                 <div className="grid grid-cols-2 gap-3 border-t border-line px-3 pb-3 pt-3">
                   <LengthInput label="Height" unit={unit} valueMm={book.heightMm} disabled={inputsLocked} error={errorFor("heightMm")} onChange={(heightMm) => props.onBookChange(book.id, { heightMm })} />
                   <LengthInput label="Spine width" unit={unit} valueMm={book.spineMm} disabled={inputsLocked} error={errorFor("spineMm")} onChange={(spineMm) => props.onBookChange(book.id, { spineMm })} />
-                  {product === "fullCover" ? (
-                    <LengthInput label="Cover width" unit={unit} valueMm={book.coverMm} disabled={inputsLocked} error={errorFor("coverMm")} onChange={(coverMm) => props.onBookChange(book.id, { coverMm })} />
-                  ) : null}
+                  <LengthInput label="Cover width" unit={unit} valueMm={book.coverMm} disabled={inputsLocked} error={errorFor("coverMm")} onChange={(coverMm) => props.onBookChange(book.id, { coverMm })} />
                   <label className="flex flex-col gap-1 text-sm">
                     <span className="text-xs text-ash">ISBN (optional)</span>
                     <input

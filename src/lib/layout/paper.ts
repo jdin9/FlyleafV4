@@ -3,7 +3,7 @@
  * One cover per sheet. Leftover paper is filled with the customer's chosen colour.
  */
 import type { LayoutSettings } from "./settings";
-import { sideExtentMm, type PlacedSpine, type Product } from "./stack";
+import type { PlacedSpine } from "./stack";
 
 export type PaperSize = {
   id: string;
@@ -25,10 +25,13 @@ export const DEFAULT_PAPER_SIZES: PaperSize[] = [
   { id: "super-b", name: 'Super B 13×19"', widthMm: 330.2, heightMm: 482.6, printPriceCents: 1100, digitalPriceCents: 500 },
 ];
 
-/** Size of one printed cover laid flat: back cover + spine + front cover (or the spine wrap strip). */
-export function flatCoverSize(spine: PlacedSpine, product: Product, settings: LayoutSettings) {
+/**
+ * Size of one printed cover laid flat: back cover + spine + front cover. The same for both products:
+ * a spine wrap still wraps the whole book, with plain coloured covers beyond the 2 cm of artwork.
+ */
+export function flatCoverSize(spine: PlacedSpine) {
   return {
-    widthMm: spine.spineMm + 2 * sideExtentMm(spine, product, settings),
+    widthMm: spine.spineMm + 2 * spine.coverMm,
     heightMm: spine.heightMm,
   };
 }
@@ -79,14 +82,9 @@ export type SheetLayout = PaperChoice & {
   labelAnchor: { x: number; y: number };
 };
 
-export function layoutSheet(
-  spine: PlacedSpine,
-  product: Product,
-  choice: PaperChoice,
-  settings: LayoutSettings,
-): SheetLayout {
-  const size = flatCoverSize(spine, product, settings);
-  const side = sideExtentMm(spine, product, settings);
+export function layoutSheet(spine: PlacedSpine, choice: PaperChoice, settings: LayoutSettings): SheetLayout {
+  const size = flatCoverSize(spine);
+  const side = spine.coverMm;
   const x = (choice.sheetWidthMm - size.widthMm) / 2;
   const y = (choice.sheetHeightMm - size.heightMm) / 2;
   return {

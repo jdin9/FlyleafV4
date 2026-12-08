@@ -18,6 +18,9 @@ export type SpineTextMode = "none" | "custom" | "title" | "number" | "roman";
  */
 export type SpineTextDirection = "down" | "up" | "across";
 
+/** Where spine text sits along each book: near its top, in the middle, or near its bottom. */
+export type SpineTextPosition = "top" | "middle" | "bottom";
+
 /** How lines of text line up with each other (and, for the title on a shelf, across the row). */
 export type TextAlign = "left" | "center" | "right";
 

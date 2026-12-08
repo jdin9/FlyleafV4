@@ -51,7 +51,7 @@ Customers must have a **verified account** to save a design or place an order. T
 | Product | What gets printed for each book |
 |---|---|
 | **Full cover** | Back cover + spine + front cover. The picture carries on past the covers out to the sheet edge; any paper it doesn't reach is filled with a **customer-chosen colour** (no separate flaps in this version). |
-| **Spine wrap** | The spine plus a **2 cm wrap** onto each cover |
+| **Spine wrap** | The artwork covers the spine plus a **2 cm wrap** onto each cover. It still prints on paper for the **whole cover** (same paper size as a full cover) and wraps the whole book: past the wrap, the front and back covers are a plain **cover colour** the customer picks. (Designing the covers themselves can come in a later version.) |
 
 ### 3.2 Delivery
 
@@ -170,8 +170,9 @@ All text styles share one **font list** (about 10 curated, print-tested fonts) a
 - **Wrapping:** the large title wraps onto as many lines as it needs to fit across the spines (the customer can also press Enter for a new line). Spine text wraps onto **up to 3 lines** in any direction: across the spine it wraps at the spine's width (lines stack up the book); along the spine it wraps at the book's length (lines sit side by side across the spine).
 - **Alignment:** the title has two settings: **text alignment** (how its lines line up with each other: left, centre, right) and **place on the books** (left end, middle or right end of the row; bottom, middle or top of a pile). Lines of spine text written across the spine can also line up left, centre or right.
 - **Text past the spine:** on the print sheets, text that runs past a spine (like the title across the set) carries on **2 cm onto the back and front covers**, the same as a spine wrap, for both products. Each book's own spine text stays on its spine.
-- **Text border** (on by default, a checkbox): a fine line in the text colour running the height of each book, just inside where the text area ends (2 cm onto each cover).
-- **Print settings sit just above the print preview:** what gets printed (Full cover / Spine wrap), the edge colour, and the text border, so customers see the effect as they change them. Uploading artwork stays in step 1 at the top.
+- **Spine text place:** **bottom, middle or top** of each book (along the book), for every direction.
+- **Text border** (on by default, a checkbox, with its own **colour picker**): a fine line running the height of each book, just inside where the text area ends (2 cm onto each cover).
+- **Print settings sit just above the print preview:** what gets printed (Full cover / Spine wrap), the edge colour (full cover) or cover colour (spine wrap), and the text border, so customers see the effect as they change them. Uploading artwork stays in step 1 at the top.
 - On the design screen the text controls sit in a **slim bar just above the preview**: font (a drop-down showing each font in its own typeface), colour, title, and spine text, with a **Text settings** drop-down for sizes, position, direction and alignment.
 - Spine text automatically fits each spine's width and stays within the shortest book's height.
 - If text won't fit, **block the change and explain why**. Text is never cut off silently.

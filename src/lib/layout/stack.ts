@@ -80,6 +80,16 @@ export function printedRegion(spine: PlacedSpine, product: Product, settings: La
   return { left: spine.leftMm - side, right: spine.rightMm + side, bottom: spine.bottomMm, top: spine.bottomMm + spine.heightMm };
 }
 
+/** The whole flat cover of one book (back cover, spine, front cover), in book coordinates. */
+export function coverRegion(spine: PlacedSpine): Rect {
+  return {
+    left: spine.leftMm - spine.coverMm,
+    right: spine.rightMm + spine.coverMm,
+    bottom: spine.bottomMm,
+    top: spine.bottomMm + spine.heightMm,
+  };
+}
+
 /**
  * Where text may print on one book's sheet, in book coordinates: the spine plus the spine-wrap
  * allowance (2 cm) onto the back and front covers, for both products. Text running past the spine,
