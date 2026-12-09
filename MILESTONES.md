@@ -84,6 +84,7 @@ The full product rules are in [SPEC.md](./SPEC.md).
 - [ ] Optional: a custom Supabase auth domain, so Google's screen says Flyleaf Frames instead of the supabase.co address.
 - [x] Connect Resend for sign-in and order emails (domain verified, RESEND_API_KEY in Vercel, Supabase custom SMTP).
 - [ ] Switch Stripe from test mode to live keys: a live **restricted** key (permissions: Checkout Sessions write, PaymentIntents read, Refunds write) and a live webhook to `https://www.flyleafframes.com/api/stripe/webhook` (same 4 events, Snapshot payloads), pasted into Vercel in place of the test values, then redeploy.
+- [ ] Open the shop: set `ORDERS_OPEN = true` in `src/lib/launch.ts`. Until then the home page says "Coming soon", visitors see no menu, search engines only see the home page, and only admins can check out.
 - [ ] Deploy workflow: stop pushing straight to `main`; use preview branches and merge only after approval (see CLAUDE.md).
 
 ### Later

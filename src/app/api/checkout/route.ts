@@ -19,6 +19,7 @@ import {
   viewArea,
 } from "@/lib/layout";
 import { ORDER_BUCKET, makeOrderPdf, orderArtworkPath, orderProofPath, removeOrderFiles } from "@/lib/orders/server";
+import { ORDERS_OPEN } from "@/lib/launch";
 import { getSiteSettings } from "@/lib/settings/server";
 import { isStripeConfigured, stripe } from "@/lib/stripe/server";
 import { createAdminClient, isSupabaseAdminConfigured } from "@/lib/supabase/admin";
@@ -32,6 +33,10 @@ export async function POST(request: Request) {
 
   const user = await getCurrentUser();
   if (!user || !user.email) return problem(401, "Please sign in to order.", { signIn: true });
+  if (!ORDERS_OPEN) {
+    const { data: profile } = await (await createClient()).from("profiles").select("role").eq("id", user.id).maybeSingle();
+    if (profile?.role !== "admin") return problem(403, "Ordering opens soon. Your design is safe: save it and check back!");
+  }
   if (!user.email_confirmed_at) return problem(403, "Please confirm your email address before ordering. Check your inbox for the link.");
 
   let body: { design?: unknown; saved?: unknown; savedDesignId?: unknown; country?: unknown; agreed?: unknown };

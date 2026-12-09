@@ -1,10 +1,21 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
+import { ORDERS_OPEN } from "@/lib/launch";
 import { getViewer } from "@/lib/settings/server";
 
 /** Top bar shown on every page: logo on the left, sign-in or account link on the right. */
 export async function SiteHeader() {
   const user = await getViewer();
+  // Before launch, visitors see only the logo; admins still get the full menu.
+  if (!ORDERS_OPEN && !user?.isAdmin) {
+    return (
+      <header className="border-b border-line bg-night/80 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+          <Logo />
+        </div>
+      </header>
+    );
+  }
 
   return (
     <header className="border-b border-line bg-night/80 backdrop-blur">

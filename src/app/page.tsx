@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { LEGAL_CONTACT_EMAIL } from "@/components/LegalPage";
+import { ORDERS_OPEN } from "@/lib/launch";
 
-/** Temporary home page. The library and designer arrive in later milestones (see MILESTONES.md). */
+/** Home page. Before launch (ORDERS_OPEN is false) it's a "coming soon" page with no links into the shop. */
 export default function Home() {
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col items-center gap-16 px-6 py-20 md:flex-row">
@@ -13,14 +15,27 @@ export default function Home() {
           Design covers for a single favourite or a whole series — measured to your books, printed on quality
           paper and shipped to your door.
         </p>
-        <div className="mt-10 flex flex-wrap items-center gap-4">
-          <Link href="/designer" className="bg-brass px-6 py-3 text-night hover:bg-brass/85">
-            Start designing
-          </Link>
-          <Link href="/sign-in" className="border border-bone/25 px-6 py-3 hover:border-bone/60">
-            Create an account
-          </Link>
-        </div>
+        {ORDERS_OPEN ? (
+          <div className="mt-10 flex flex-wrap items-center gap-4">
+            <Link href="/designer" className="bg-brass px-6 py-3 text-night hover:bg-brass/85">
+              Start designing
+            </Link>
+            <Link href="/sign-in" className="border border-bone/25 px-6 py-3 hover:border-bone/60">
+              Create an account
+            </Link>
+          </div>
+        ) : (
+          <div className="mt-10">
+            <p className="inline-block border border-brass px-5 py-2 text-sm uppercase tracking-[0.25em] text-brass">Coming soon</p>
+            <p className="mt-5 text-ash">
+              We&rsquo;re putting the finishing touches on the shop. Questions in the meantime?{" "}
+              <a href={`mailto:${LEGAL_CONTACT_EMAIL}`} className="text-brass underline">
+                Email us
+              </a>
+              .
+            </p>
+          </div>
+        )}
       </section>
 
       <BookRow />
