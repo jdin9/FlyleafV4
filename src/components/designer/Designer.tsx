@@ -25,6 +25,7 @@ import {
   spineTextLine,
   titleCenter,
   shrinkToFit,
+  findProtectedNames,
   readSavedDesign,
   validateBooks,
   viewArea,
@@ -398,6 +399,7 @@ export function Designer({ siteSettings }: { siteSettings: SiteSettings }) {
     { ok: fitWarnings.length === 0, label: "All text fits" },
   ];
   const ready = checklist.every((item) => item.ok);
+  const protectedMatches = findProtectedNames([title.text, ...spineLabels], siteSettings.protectedNames);
 
 
   // All spine text blocks line up on one line; the longest block decides how far it can slide.
@@ -584,6 +586,13 @@ export function Designer({ siteSettings }: { siteSettings: SiteSettings }) {
           </li>
         ))}
       </ul>
+      {protectedMatches.length > 0 ? (
+        <p className="mt-3 border-l-2 border-brass bg-brass/10 px-3 py-2 text-xs">
+          Your text mentions <strong>{protectedMatches.map((name) => `“${name}”`).join(", ")}</strong>. We can&rsquo;t print copyrighted or
+          trademarked titles, so we&rsquo;d have to refund a printed order that uses it. Your own pictures are fine on any series: just leave
+          the protected title off.
+        </p>
+      ) : null}
       <CheckoutPanel
         site={siteSettings}
         books={previewBooks}

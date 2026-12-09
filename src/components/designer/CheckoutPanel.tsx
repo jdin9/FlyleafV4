@@ -35,7 +35,7 @@ type Props = {
   onLeaving: () => void;
 };
 
-const CHECKOUT_TICKS: AgreementKind[] = ["measurements", "proof", "copyright"];
+const CHECKOUT_TICKS: AgreementKind[] = ["measurements", "proof", "copyright", "terms"];
 
 /** The price, where to ship, the agreements, and the button to pay (SPEC §2.1, §7). */
 export function CheckoutPanel(props: Props) {
@@ -139,7 +139,21 @@ export function CheckoutPanel(props: Props) {
               className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--brass)]"
             />
             <span>
-              {AGREEMENT_WORDING[kind]}
+              {kind === "terms" ? (
+                <>
+                  I agree to the{" "}
+                  <a href="/terms" target="_blank" rel="noreferrer" className="underline hover:text-brass">
+                    Terms of service
+                  </a>{" "}
+                  and the{" "}
+                  <a href="/privacy" target="_blank" rel="noreferrer" className="underline hover:text-brass">
+                    Privacy policy
+                  </a>
+                  .
+                </>
+              ) : (
+                AGREEMENT_WORDING[kind]
+              )}
               {kind === "proof" ? <span className="text-ash"> (the print sheets further down this page)</span> : null}
             </span>
           </label>

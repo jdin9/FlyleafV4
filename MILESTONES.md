@@ -43,11 +43,12 @@ The full product rules are in [SPEC.md](./SPEC.md).
 - [x] Each order freezes its design, the admin settings in force, the price, a private copy of the artwork, and the watermarked proof the customer approved.
 - [x] Stripe Checkout; a webhook (`/api/stripe/webhook`) marks the order paid. Signed with `STRIPE_WEBHOOK_SECRET`; unpaid checkouts are cleared when Stripe expires them.
 - [x] **Copyright review:** paid orders start as "Needs review" in **Admin → Orders**; the admin downloads the proof and clicks **Approve for printing**, or **Can't print this · refund**, choosing a reason from a list plus an optional message (migration 0006); it refunds in full through Stripe and emails the customer why.
-- [ ] Protected-names list (admin-editable) shows a "PDF only" note in the designer when a title matches.
+- [x] Protected-names list (Admin → Settings, one per line) shows a note in the designer when the title or spine text mentions one, and flags the order in Admin → Orders. (Says "we can't print"; it will offer PDFs once PDF downloads are switched on.)
 - [x] Admin production queue: new → printing → packed → shipped (tracking number required); print file download per order.
 - [x] Customer: order page with status, price, approved proof and agreements; "My orders" under My account.
 - [x] **Customer emails** through Resend (from orders@flyleafframes.com, replies to the owner's Gmail): confirmation with the proof attached, being printed, shipped with tracking, and refunded (with the decline reason). Logged on each order (`email_log`, migration 0005); each sent at most once.
-- [ ] "Did it fit?" check-in a few days after shipping (needs a daily scheduled job), and the folding video link once it's recorded.
+- [x] "Did it fit?" check-in 7 days after shipping: a daily Vercel job (`vercel.json`, `/api/cron/check-in`, needs `CRON_SECRET` in Vercel).
+- [ ] Folding video link in the shipped and check-in emails, once it's recorded.
 - [ ] Admin setting **"Offer PDF downloads" (off by default)**. When it's on, PDF delivery appears at checkout.
 - [ ] **Done when:** the owner buys their own design end to end with a Stripe test card, then with a real card. Test card: ✅ done (paid, webhook delivered, approved, print file, shipped). Real card: after the switch to live keys.
 
@@ -77,8 +78,8 @@ The full product rules are in [SPEC.md](./SPEC.md).
 ### Before launch: checklist (must all be done before going public)
 - [x] Buy the Flyleaf Frames web address and connect it in Vercel → Settings → Domains. Bought flyleafframes.com and flyleafframes.ca; **www.flyleafframes.com is the main address** (the others redirect to it; Stripe doesn't follow redirects, so webhooks must use the www address). The .ca was still waiting for the registry on 2026-12-08.
 - [x] Update Supabase → Authentication → URL Configuration: Site URL `https://www.flyleafframes.com`, Redirect URLs include `https://www.flyleafframes.com/**` and `https://flyleafframes.com/**`. Stripe test webhook moved to `https://www.flyleafframes.com/api/stripe/webhook` (confirmed 200).
-- [ ] Add **Privacy policy** and **Terms of service** pages to the site. Terms include the no-refunds-for-customer-measurements rule and the copyright and trademark rule (SPEC §3.3).
-- [ ] Quick check with a lawyer on the copyright rule, especially selling PDFs that use copyrighted titles or images, even for personal use.
+- [x] Add **Privacy policy** (`/privacy`) and **Terms of service** (`/terms`) pages, linked in the footer and agreed to at checkout. Terms include the no-refunds-for-customer-measurements rule and the copyright and trademark rule (SPEC §3.3). **Drafts: the lawyer check below should cover them too.**
+- [ ] Quick check with a lawyer on the copyright rule (especially selling PDFs that use copyrighted titles or images, even for personal use), and on the draft Terms and Privacy pages.
 - [ ] Google sign-in: in Google Cloud → Google Auth Platform → **Branding**, add the logo, home page, privacy and terms links, and the new domain under Authorized domains; add the domain to the web client's JavaScript origins; then **Audience → Publish app**. It's in "Testing" until then, so only listed test users can use Google sign-in.
 - [ ] Optional: a custom Supabase auth domain, so Google's screen says Flyleaf Frames instead of the supabase.co address.
 - [x] Connect Resend for sign-in and order emails (domain verified, RESEND_API_KEY in Vercel, Supabase custom SMTP).

@@ -3,8 +3,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { ConfirmButton } from "@/components/ConfirmButton";
-import { DECLINE_REASONS, NEXT_STATUS, ORDER_STATUS_LABELS, isDeclineReason, countryName, formatCad, isOrderStatus, orderLabel, type OrderStatus } from "@/lib/layout";
-import { getViewer } from "@/lib/settings/server";
+import { DECLINE_REASONS, NEXT_STATUS, ORDER_STATUS_LABELS, isDeclineReason, countryName, findProtectedNames, readSavedDesign, formatCad, isOrderStatus, orderLabel, type OrderStatus } from "@/lib/layout";
+import { getSiteSettings, getViewer } from "@/lib/settings/server";
 import { createClient } from "@/lib/supabase/server";
 import { AdminNav } from "../AdminNav";
 import { moveOrder } from "./actions";
@@ -26,7 +26,7 @@ const ACTION_LABELS: Partial<Record<OrderStatus, string>> = {
   declined: "Can't print this · refund",
 };
 
-const EMAIL_LABELS: Record<string, string> = { confirmation: "Confirmation", printing: "Printing", shipped: "Shipped", declined: "Refund" };
+const EMAIL_LABELS: Record<string, string> = { confirmation: "Confirmation", printing: "Printing", shipped: "Shipped", declined: "Refund", check_in: "Did it fit?" };
 const EMAIL_STATUS: Record<string, string> = { sent: "sent ✓", sending: "sending…", failed: "failed ✗", skipped: "not sent (email not set up yet)" };
 
 type Props = { searchParams: Promise<{ tab?: string }> };
@@ -57,7 +57,7 @@ async function Orders({ searchParams }: Props) {
   const [{ data: orders, error }, { data: counts }] = await Promise.all([
     supabase
       .from("orders")
-      .select("id, number, status, email, product, book_count, total_cents, ship_country, shipping_name, shipping_phone, shipping_address, tracking_number, admin_note, decline_reason, decline_message, created_at, paid_at")
+      .select("id, number, status, email, product, book_count, total_cents, ship_country, shipping_name, shipping_phone, shipping_address, tracking_number, saved_design, admin_note, decline_reason, decline_message, created_at, paid_at")
       .in("status", tab.statuses)
       .order("created_at", { ascending: tab.key !== "shipped" && tab.key !== "other" })
       .limit(100),
@@ -67,6 +67,11 @@ async function Orders({ searchParams }: Props) {
     orders && orders.length > 0
       ? await supabase.from("email_log").select("order_id, kind, status, created_at").in("order_id", orders.map((order) => order.id)).order("id")
       : { data: [] };
+  const { protectedNames } = await getSiteSettings();
+  const mentions = (raw: unknown) => {
+    const saved = readSavedDesign(raw);
+    return findProtectedNames([saved.title.text, ...saved.books.map((book) => book.customText)], protectedNames);
+  };
   const countFor = (statuses: OrderStatus[]) => (counts ?? []).filter((row) => statuses.includes(row.status as OrderStatus)).length;
 
   return (
@@ -131,6 +136,9 @@ async function Orders({ searchParams }: Props) {
                       .map((email) => `${EMAIL_LABELS[email.kind] ?? email.kind} ${EMAIL_STATUS[email.status] ?? email.status}`)
                       .join(" · ")}
                   </p>
+                ) : null}
+                {mentions(order.saved_design).length > 0 ? (
+                  <p className="mt-2 text-sm text-brass">⚠ Mentions a protected name: {mentions(order.saved_design).join(", ")}</p>
                 ) : null}
                 {order.decline_reason ? (
                   <p className="mt-2 text-sm text-red-300">

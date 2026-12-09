@@ -42,3 +42,11 @@ describe("order emails", () => {
     expect(orderEmail("printing", data).subject).toBe("Your covers are being printed (order #1005)");
   });
 });
+
+describe("check-in email", () => {
+  it("asks whether the covers fit", () => {
+    const email = orderEmail("check_in", data);
+    expect(email.subject).toBe("Did your covers fit? (order #1005)");
+    expect(email.text).toContain("did everything fit?");
+  });
+});

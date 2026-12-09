@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Fraunces, Inter } from "next/font/google";
+import Link from "next/link";
 import { Suspense } from "react";
 import { SiteHeader, SiteHeaderFallback } from "@/components/SiteHeader";
 import "./globals.css";
@@ -21,7 +22,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </Suspense>
         <div className="flex flex-1 flex-col">{children}</div>
         <footer className="border-t border-line px-6 py-8 text-center text-sm text-ash">
-          © Flyleaf Frames · Custom book covers, printed in Canada
+          © Flyleaf Frames · Custom book covers, printed in Canada ·{" "}
+          <Link href="/terms" className="hover:text-bone">
+            Terms
+          </Link>{" "}
+          ·{" "}
+          <Link href="/privacy" className="hover:text-bone">
+            Privacy
+          </Link>
         </footer>
       </body>
     </html>

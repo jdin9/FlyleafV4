@@ -37,7 +37,28 @@ describe("order quotes", () => {
 
 describe("agreements", () => {
   it("adds the low-resolution and inches promises only when they apply", () => {
-    expect(requiredAgreements({ lowRes: false, inches: false })).toEqual(["measurements", "proof", "copyright"]);
-    expect(requiredAgreements({ lowRes: true, inches: true })).toEqual(["measurements", "proof", "copyright", "lowres", "inches"]);
+    expect(requiredAgreements({ lowRes: false, inches: false })).toEqual(["measurements", "proof", "copyright", "terms"]);
+    expect(requiredAgreements({ lowRes: true, inches: true })).toEqual(["measurements", "proof", "copyright", "terms", "lowres", "inches"]);
+  });
+});
+
+import { DEFAULT_PROTECTED_NAMES, findProtectedNames, normalizeProtectedNames, normalizeSiteSettings } from "./index";
+
+describe("protected names", () => {
+  it("finds whole names, ignoring case, accents and punctuation", () => {
+    expect(findProtectedNames(["harry  potter and the", "I"], DEFAULT_PROTECTED_NAMES)).toEqual(["Harry Potter"]);
+    expect(findProtectedNames(["POKEMON: Red"], DEFAULT_PROTECTED_NAMES)).toEqual(["Pokémon"]);
+    expect(findProtectedNames(["Spider man"], DEFAULT_PROTECTED_NAMES)).toEqual(["Spider-Man"]);
+  });
+
+  it("doesn't match inside other words", () => {
+    expect(findProtectedNames(["Dunes of the desert", "Marvellous tales"], DEFAULT_PROTECTED_NAMES)).toEqual([]);
+    expect(findProtectedNames(["Frankenstein", "Pride and Prejudice"], DEFAULT_PROTECTED_NAMES)).toEqual([]);
+  });
+
+  it("tidies the admin's list, and old settings get the defaults", () => {
+    expect(normalizeProtectedNames(["  Hogwarts ", "hogwarts", "", 4, "New  Series"])).toEqual(["Hogwarts", "New Series"]);
+    expect(normalizeSiteSettings({}).protectedNames).toEqual(DEFAULT_PROTECTED_NAMES);
+    expect(normalizeSiteSettings({ protectedNames: [] }).protectedNames).toEqual([]);
   });
 });

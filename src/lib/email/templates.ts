@@ -9,7 +9,10 @@ export const EMAIL_FROM = "Flyleaf Frames <orders@flyleafframes.com>";
 /** Customer replies go to the owner's inbox. */
 export const EMAIL_REPLY_TO = "ffandfproducts@gmail.com";
 
-export type OrderEmailKind = "confirmation" | "printing" | "shipped" | "declined";
+export type OrderEmailKind = "confirmation" | "printing" | "shipped" | "declined" | "check_in";
+
+/** How long after shipping the "did it fit?" email goes out. */
+export const CHECK_IN_AFTER_DAYS = 7;
 
 export type OrderEmailData = {
   id: string;
@@ -120,6 +123,15 @@ export function orderEmail(kind: OrderEmailKind, data: OrderEmailData): EmailCon
         { p: `Your covers (${what(data)}) have shipped and are on their way to you.` },
         { rows: [["Tracking number", data.trackingNumber ?? "—"]] },
         { p: "When they arrive, fold along the printed marks and slip them onto your books. Measure twice, fold once!" },
+        { button: { label: "View your order", href: orderUrl(data) } },
+      ]);
+    case "check_in":
+      return render(`Did your covers fit? (order ${order})`, [
+        { p: greeting(data) },
+        {
+          p: "Your covers should have arrived by now. We'd love to know: did everything fit? If anything is off (a fold in the wrong place, a cover a little short, or the parcel hasn't turned up), just reply to this email and we'll sort it out.",
+        },
+        { p: "And if they look great on your shelf, we'd love to see a photo!" },
         { button: { label: "View your order", href: orderUrl(data) } },
       ]);
     case "declined":

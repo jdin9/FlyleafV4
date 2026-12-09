@@ -7,6 +7,7 @@
 import { DEFAULT_PAPER_SIZES, type PaperSize } from "./paper";
 import { DEFAULT_PRICE_SETTINGS, type PriceSettings } from "./pricing";
 import { DEFAULT_SETTINGS, type LayoutSettings } from "./settings";
+import { DEFAULT_PROTECTED_NAMES, normalizeProtectedNames } from "./protectedNames";
 import { COUNTRY_CODES, DEFAULT_SHIPPING, countryName, type ShippingRate, type ShippingSettings } from "./shipping";
 
 export type SiteSettings = {
@@ -14,6 +15,8 @@ export type SiteSettings = {
   papers: PaperSize[];
   pricing: PriceSettings;
   shipping: ShippingSettings;
+  /** Titles and brands that get the "we can't print this" note in the designer (SPEC §3.3). */
+  protectedNames: string[];
 };
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
@@ -21,6 +24,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   papers: DEFAULT_PAPER_SIZES,
   pricing: DEFAULT_PRICE_SETTINGS,
   shipping: DEFAULT_SHIPPING,
+  protectedNames: DEFAULT_PROTECTED_NAMES,
 };
 
 /** Allowed range for each layout setting, with the words used in error messages. */
@@ -81,7 +85,7 @@ export function normalizeSiteSettings(raw: unknown): SiteSettings {
     if (parsed.length > 0) papers = parsed;
   }
 
-  return { layout, papers, pricing, shipping: normalizeShipping(source) };
+  return { layout, papers, pricing, shipping: normalizeShipping(source), protectedNames: normalizeProtectedNames(source.protectedNames) };
 }
 
 function normalizeShipping(source: Record<string, unknown>): ShippingSettings {

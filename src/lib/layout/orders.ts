@@ -54,7 +54,7 @@ export function shippingCountries(site: SiteSettings): string[] {
 
 // --- Agreements ---------------------------------------------------------------------------------
 
-export type AgreementKind = "measurements" | "proof" | "copyright" | "lowres" | "inches";
+export type AgreementKind = "measurements" | "proof" | "copyright" | "terms" | "lowres" | "inches";
 
 /** The exact words shown next to each tick box. Saved word for word with every order. */
 export const AGREEMENT_WORDING: Record<AgreementKind, string> = {
@@ -62,6 +62,7 @@ export const AGREEMENT_WORDING: Record<AgreementKind, string> = {
   proof: "I approve the proof as shown.",
   copyright:
     "My design doesn't use anyone else's copyrighted or trademarked images, logos or characters. If it uses a copyrighted book title, I'll order it as a PDF for personal use only.",
+  terms: "I agree to the Terms of service and the Privacy policy.",
   lowres: "I understand this may print blurry.",
   inches: "I understand inches are not a precise unit for book covers. Small rounding errors can make my covers fit badly, and I accept that risk.",
 };
@@ -71,7 +72,7 @@ export const AGREEMENT_WORDING: Record<AgreementKind, string> = {
  * where the warning appears; the rest at checkout.
  */
 export function requiredAgreements(options: { lowRes: boolean; inches: boolean }): AgreementKind[] {
-  return ["measurements", "proof", "copyright", ...(options.lowRes ? (["lowres"] as const) : []), ...(options.inches ? (["inches"] as const) : [])];
+  return ["measurements", "proof", "copyright", "terms", ...(options.lowRes ? (["lowres"] as const) : []), ...(options.inches ? (["inches"] as const) : [])];
 }
 
 // --- Order steps ---------------------------------------------------------------------------------

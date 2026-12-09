@@ -230,6 +230,19 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
         </div>
       </Card>
 
+      <Card
+        title="Protected names"
+        note="One per line. When a customer's title or spine text mentions one of these, the designer tells them we can't print copyrighted or trademarked titles. It's a reminder only: you still review every order."
+      >
+        <textarea
+          value={settings.protectedNames.join("\n")}
+          onChange={(event) => setSettings((current) => ({ ...current, protectedNames: event.target.value.split("\n") }))}
+          rows={10}
+          aria-label="Protected names, one per line"
+          className="border border-line bg-night px-3 py-2 text-sm"
+        />
+      </Card>
+
       <div className="sticky bottom-0 flex flex-col gap-3 border border-line bg-night/95 p-4 backdrop-blur">
         {[...problems, ...serverProblems].length > 0 ? (
           <ul className="list-disc pl-5 text-sm text-red-300">

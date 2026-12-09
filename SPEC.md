@@ -323,7 +323,7 @@ Customers can reply to any email, and replies reach the owner.
 - `saved_designs`: owner, name, book count and product (for the list), and the whole design as one JSON document: books (isbn, height_mm, spine_mm, cover_mm, custom text, in order), product, view, uploaded artwork and placement, text settings, cover colour, text border on/off and colour, unit preference, agreements ticked, and a format version (library design version to be added with the library)
 - `orders` (built, migration 0004): number (from #1001), owner, email, status (awaiting_payment → needs_review → new → printing → packed → shipped; or declined, cancelled, payment_failed), delivery type, frozen print design, frozen designer state, frozen settings, frozen price, ship country, shipping name/phone/address, Stripe ids, tracking. Files (artwork copy, approved proof) in the private `orders` bucket, one folder per order.
 - `order_sheets`: order, book, paper size, print file, proof image
-- `order_agreements` (built, migration 0004): order, account, kind (measurements / proof / copyright / lowres / inches), exact wording, time, IP, browser
+- `order_agreements` (built, migration 0004): order, account, kind (measurements / proof / copyright / terms / lowres / inches), exact wording, time, IP, browser
 - `email_log`: order, type, recipient, time sent, delivery status
 - `isbn_measurements`: isbn, height/spine/cover in mm, source order. Used for community suggestions.
 
