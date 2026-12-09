@@ -26,6 +26,9 @@ const ACTION_LABELS: Partial<Record<OrderStatus, string>> = {
   declined: "Can't print this · refund",
 };
 
+const EMAIL_LABELS: Record<string, string> = { confirmation: "Confirmation", printing: "Printing", shipped: "Shipped", declined: "Refund" };
+const EMAIL_STATUS: Record<string, string> = { sent: "sent ✓", sending: "sending…", failed: "failed ✗", skipped: "not sent (email not set up yet)" };
+
 type Props = { searchParams: Promise<{ tab?: string }> };
 
 export default function AdminOrdersPage(props: Props) {
@@ -60,6 +63,10 @@ async function Orders({ searchParams }: Props) {
       .limit(100),
     supabase.from("orders").select("status").in("status", ["needs_review", "new", "printing", "packed"]),
   ]);
+  const { data: emails } =
+    orders && orders.length > 0
+      ? await supabase.from("email_log").select("order_id, kind, status, created_at").in("order_id", orders.map((order) => order.id)).order("id")
+      : { data: [] };
   const countFor = (statuses: OrderStatus[]) => (counts ?? []).filter((row) => statuses.includes(row.status as OrderStatus)).length;
 
   return (
@@ -116,6 +123,15 @@ async function Orders({ searchParams }: Props) {
                   <p className="mt-2 text-sm text-ash">Ships to {countryName(order.ship_country)}</p>
                 )}
                 {order.tracking_number ? <p className="mt-1 text-sm">Tracking: {order.tracking_number}</p> : null}
+                {(emails ?? []).some((email) => email.order_id === order.id) ? (
+                  <p className="mt-2 text-xs text-ash">
+                    Emails:{" "}
+                    {(emails ?? [])
+                      .filter((email) => email.order_id === order.id)
+                      .map((email) => `${EMAIL_LABELS[email.kind] ?? email.kind} ${EMAIL_STATUS[email.status] ?? email.status}`)
+                      .join(" · ")}
+                  </p>
+                ) : null}
                 {order.admin_note ? <p className="mt-2 border-l-2 border-brass pl-2 text-xs text-ash">{order.admin_note}</p> : null}
 
                 <div className="mt-4 flex flex-wrap items-center gap-2">

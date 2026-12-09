@@ -4,6 +4,7 @@
  * Each change only applies from the right step, so running it twice does no harm.
  */
 import type Stripe from "stripe";
+import { sendOrderEmail } from "@/lib/email/send";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 const orderIdOf = (session: Stripe.Checkout.Session) => session.metadata?.order_id ?? session.client_reference_id ?? null;
@@ -44,12 +45,14 @@ export async function recordCheckout(session: Stripe.Checkout.Session) {
   }
 
   const amountMatches = session.amount_total === order.total_cents && session.currency === order.currency;
-  await setStatus(session, ["awaiting_payment", "payment_failed", "cancelled"], {
+  const paid = await setStatus(session, ["awaiting_payment", "payment_failed", "cancelled"], {
     ...details,
     status: "needs_review",
     paid_at: new Date().toISOString(),
     ...(amountMatches ? {} : { admin_note: `Stripe charged ${session.amount_total} ${session.currency}, expected ${order.total_cents} ${order.currency}. Check before printing.` }),
   });
+  // Only the call that actually marked it paid sends the confirmation.
+  if (paid) await sendOrderEmail(paid, "confirmation");
 }
 
 /** Asks Stripe directly how a checkout went and records it. */

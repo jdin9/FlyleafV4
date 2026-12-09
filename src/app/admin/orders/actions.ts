@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { sendOrderEmail } from "@/lib/email/send";
 import { NEXT_STATUS, isOrderStatus } from "@/lib/layout";
 import { getViewer } from "@/lib/settings/server";
 import { stripe } from "@/lib/stripe/server";
@@ -36,6 +37,7 @@ export async function moveOrder(formData: FormData) {
     );
   }
 
-  await admin.from("orders").update(change).eq("id", id).eq("status", order.status);
+  const { data: moved } = await admin.from("orders").update(change).eq("id", id).eq("status", order.status).select("id");
+  if (moved && moved.length > 0 && (to === "printing" || to === "shipped" || to === "declined")) await sendOrderEmail(id, to);
   refresh();
 }
