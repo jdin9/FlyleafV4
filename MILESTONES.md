@@ -74,14 +74,14 @@ The full product rules are in [SPEC.md](./SPEC.md).
 - A final premium design pass on the storefront and designer.
 
 ### Before launch: checklist (must all be done before going public)
-- [ ] Buy the Flyleaf Frames web address (e.g. flyleafframes.com) and connect it in Vercel → Settings → Domains.
-- [ ] Update Supabase → Authentication → URL Configuration: Site URL and Redirect URLs use the new address.
+- [x] Buy the Flyleaf Frames web address and connect it in Vercel → Settings → Domains. Bought flyleafframes.com and flyleafframes.ca; **www.flyleafframes.com is the main address** (the others redirect to it; Stripe doesn't follow redirects, so webhooks must use the www address). The .ca was still waiting for the registry on 2026-12-08.
+- [x] Update Supabase → Authentication → URL Configuration: Site URL `https://www.flyleafframes.com`, Redirect URLs include `https://www.flyleafframes.com/**` and `https://flyleafframes.com/**`. Stripe test webhook moved to `https://www.flyleafframes.com/api/stripe/webhook` (confirmed 200).
 - [ ] Add **Privacy policy** and **Terms of service** pages to the site. Terms include the no-refunds-for-customer-measurements rule and the copyright and trademark rule (SPEC §3.3).
 - [ ] Quick check with a lawyer on the copyright rule, especially selling PDFs that use copyrighted titles or images, even for personal use.
 - [ ] Google sign-in: in Google Cloud → Google Auth Platform → **Branding**, add the logo, home page, privacy and terms links, and the new domain under Authorized domains; add the domain to the web client's JavaScript origins; then **Audience → Publish app**. It's in "Testing" until then, so only listed test users can use Google sign-in.
 - [ ] Optional: a custom Supabase auth domain, so Google's screen says Flyleaf Frames instead of the supabase.co address.
 - [ ] Connect Resend for sign-in and order emails (Supabase's built-in sender is heavily rate-limited).
-- [ ] Switch Stripe from test mode to live keys: a live **restricted** key (permissions: Checkout Sessions write, PaymentIntents read, Refunds write) and a live webhook (same 4 events, Snapshot payloads), pasted into Vercel in place of the test values, then redeploy.
+- [ ] Switch Stripe from test mode to live keys: a live **restricted** key (permissions: Checkout Sessions write, PaymentIntents read, Refunds write) and a live webhook to `https://www.flyleafframes.com/api/stripe/webhook` (same 4 events, Snapshot payloads), pasted into Vercel in place of the test values, then redeploy.
 - [ ] Deploy workflow: stop pushing straight to `main`; use preview branches and merge only after approval (see CLAUDE.md).
 
 ### Later
