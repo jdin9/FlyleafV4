@@ -4,6 +4,8 @@ import Link from "next/link";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { redirect } from "next/navigation";
 import { ORDER_STATUS_LABELS, formatCad, isOrderStatus, orderLabel } from "@/lib/layout";
+import { ORDERS_OPEN } from "@/lib/launch";
+import { getViewer } from "@/lib/settings/server";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
 
 async function signOut() {
@@ -38,6 +40,8 @@ export default function AccountPage() {
 async function AccountDetails() {
   const user = await getCurrentUser();
   if (!user) redirect("/sign-in");
+  // Before launch, only admins have an account page; everyone else goes back to the home page.
+  if (!ORDERS_OPEN && !(await getViewer())?.isAdmin) redirect("/");
 
   const verified = Boolean(user.email_confirmed_at);
 
