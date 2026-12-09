@@ -47,7 +47,7 @@ The full product rules are in [SPEC.md](./SPEC.md).
 - [x] Admin production queue: new → printing → packed → shipped (tracking number required); print file download per order.
 - [x] Customer: order page with status, price, approved proof and agreements; "My orders" under My account.
 - [x] **Customer emails** through Resend (from orders@flyleafframes.com, replies to the owner's Gmail): confirmation with the proof attached, being printed, shipped with tracking, and refunded (with the decline reason). Logged on each order (`email_log`, migration 0005); each sent at most once.
-- [x] "Did it fit?" check-in 7 days after shipping: a daily Vercel job (`vercel.json`, `/api/cron/check-in`, needs `CRON_SECRET` in Vercel).
+- [x] "Did it fit?" check-in 14 days after shipping: a daily Vercel job (`vercel.json`, `/api/cron/check-in`, needs `CRON_SECRET` in Vercel).
 - [ ] Folding video link in the shipped and check-in emails, once it's recorded.
 - [ ] Admin setting **"Offer PDF downloads" (off by default)**. When it's on, PDF delivery appears at checkout.
 - [ ] **Done when:** the owner buys their own design end to end with a Stripe test card, then with a real card. Test card: ✅ done (paid, webhook delivered, approved, print file, shipped). Real card: after the switch to live keys.

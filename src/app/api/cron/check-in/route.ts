@@ -1,6 +1,6 @@
 /**
  * The daily "did it fit?" check-in (SPEC §8). Vercel runs this once a day (vercel.json → crons),
- * signed with CRON_SECRET. It emails every order shipped between 7 and 30 days ago that hasn't had
+ * signed with CRON_SECRET. It emails every order shipped between 14 and 30 days ago that hasn't had
  * its check-in yet; the email log makes sure nobody gets it twice.
  */
 import { sendOrderEmail } from "@/lib/email/send";

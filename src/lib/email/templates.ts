@@ -12,7 +12,7 @@ export const EMAIL_REPLY_TO = "ffandfproducts@gmail.com";
 export type OrderEmailKind = "confirmation" | "printing" | "shipped" | "declined" | "check_in";
 
 /** How long after shipping the "did it fit?" email goes out. */
-export const CHECK_IN_AFTER_DAYS = 7;
+export const CHECK_IN_AFTER_DAYS = 14;
 
 export type OrderEmailData = {
   id: string;
