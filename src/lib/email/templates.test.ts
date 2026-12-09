@@ -35,6 +35,10 @@ describe("order emails", () => {
   it("includes tracking when shipped, and the refund when declined", () => {
     expect(orderEmail("shipped", data).text).toContain("Tracking number: LX123");
     expect(orderEmail("declined", data).text).toContain("refunded the full $30.00");
+    const declined = orderEmail("declined", { ...data, declineReason: "low_quality", declineMessage: "A larger photo would work." }).text;
+    expect(declined).toContain("can't print this one, because the picture's resolution is too low to print sharply at this size.");
+    expect(declined).toContain("A larger photo would work.");
+    expect(orderEmail("confirmation", data).text).not.toContain("to Canada");
     expect(orderEmail("printing", data).subject).toBe("Your covers are being printed (order #1005)");
   });
 });

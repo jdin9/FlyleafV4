@@ -22,7 +22,7 @@ async function send(orderId: string, kind: OrderEmailKind) {
   const admin = createAdminClient();
   const { data: order, error } = await admin
     .from("orders")
-    .select("id, number, email, shipping_name, product, saved_design, price, total_cents, ship_country, tracking_number")
+    .select("id, number, email, shipping_name, product, saved_design, price, total_cents, ship_country, tracking_number, decline_reason, decline_message")
     .eq("id", orderId)
     .maybeSingle();
   if (error || !order) throw error ?? new Error("order not found");
@@ -41,6 +41,8 @@ async function send(orderId: string, kind: OrderEmailKind) {
     shipCountry: order.ship_country,
     agreements: agreements ?? [],
     trackingNumber: order.tracking_number,
+    declineReason: order.decline_reason,
+    declineMessage: order.decline_message,
   });
 
   // Claim this email first: the unique (order, kind) row means it can only ever be sent once.

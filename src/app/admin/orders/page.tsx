@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { ConfirmButton } from "@/components/ConfirmButton";
-import { NEXT_STATUS, ORDER_STATUS_LABELS, countryName, formatCad, isOrderStatus, orderLabel, type OrderStatus } from "@/lib/layout";
+import { DECLINE_REASONS, NEXT_STATUS, ORDER_STATUS_LABELS, isDeclineReason, countryName, formatCad, isOrderStatus, orderLabel, type OrderStatus } from "@/lib/layout";
 import { getViewer } from "@/lib/settings/server";
 import { createClient } from "@/lib/supabase/server";
 import { AdminNav } from "../AdminNav";
@@ -57,7 +57,7 @@ async function Orders({ searchParams }: Props) {
   const [{ data: orders, error }, { data: counts }] = await Promise.all([
     supabase
       .from("orders")
-      .select("id, number, status, email, product, book_count, total_cents, ship_country, shipping_name, shipping_phone, shipping_address, tracking_number, admin_note, created_at, paid_at")
+      .select("id, number, status, email, product, book_count, total_cents, ship_country, shipping_name, shipping_phone, shipping_address, tracking_number, admin_note, decline_reason, decline_message, created_at, paid_at")
       .in("status", tab.statuses)
       .order("created_at", { ascending: tab.key !== "shipped" && tab.key !== "other" })
       .limit(100),
@@ -132,6 +132,12 @@ async function Orders({ searchParams }: Props) {
                       .join(" · ")}
                   </p>
                 ) : null}
+                {order.decline_reason ? (
+                  <p className="mt-2 text-sm text-red-300">
+                    Declined: {isDeclineReason(order.decline_reason) ? DECLINE_REASONS[order.decline_reason].label : order.decline_reason}
+                    {order.decline_message ? <span className="text-ash"> · “{order.decline_message}”</span> : null}
+                  </p>
+                ) : null}
                 {order.admin_note ? <p className="mt-2 border-l-2 border-brass pl-2 text-xs text-ash">{order.admin_note}</p> : null}
 
                 <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -153,22 +159,46 @@ async function Orders({ searchParams }: Props) {
                           {ACTION_LABELS[to]}
                         </button>
                       </form>
+                    ) : to === "declined" ? (
+                      <details key={to} className="w-full">
+                        <summary className="inline-block cursor-pointer border border-red-300/50 px-3 py-1.5 text-sm text-red-300 hover:bg-red-300/10">
+                          {ACTION_LABELS[to]}…
+                        </summary>
+                        <form action={moveOrder} className="mt-3 flex flex-col gap-2 border border-line bg-night/50 p-3">
+                          <input type="hidden" name="id" value={order.id} />
+                          <input type="hidden" name="to" value={to} />
+                          <label className="flex flex-col gap-1 text-sm">
+                            <span className="text-ash">Reason (the customer sees this in the refund email)</span>
+                            <select name="reason" required defaultValue="" className="border border-line bg-night px-2 py-1.5">
+                              <option value="" disabled>
+                                Choose a reason…
+                              </option>
+                              {Object.entries(DECLINE_REASONS).map(([key, reason]) => (
+                                <option key={key} value={key}>
+                                  {reason.label}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                          <label className="flex flex-col gap-1 text-sm">
+                            <span className="text-ash">Message to the customer (optional; needed for &ldquo;Other&rdquo;)</span>
+                            <textarea name="message" rows={3} maxLength={1000} className="border border-line bg-night px-2 py-1.5" />
+                          </label>
+                          <ConfirmButton
+                            question={`Refund order ${orderLabel(order.number)} in full (${formatCad(order.total_cents)}) and email the customer? This can't be undone.`}
+                            className="self-start bg-red-300/90 px-3 py-1.5 text-sm text-night hover:bg-red-300"
+                          >
+                            Refund and email the customer
+                          </ConfirmButton>
+                        </form>
+                      </details>
                     ) : (
                       <form key={to} action={moveOrder}>
                         <input type="hidden" name="id" value={order.id} />
                         <input type="hidden" name="to" value={to} />
-                        {to === "declined" ? (
-                          <ConfirmButton
-                            question={`Refund order ${orderLabel(order.number)} in full (${formatCad(order.total_cents)}) and mark it as not printable? This can't be undone.`}
-                            className="border border-red-300/50 px-3 py-1.5 text-sm text-red-300 hover:bg-red-300/10"
-                          >
-                            {ACTION_LABELS[to]}
-                          </ConfirmButton>
-                        ) : (
-                          <button type="submit" className="bg-brass px-3 py-1.5 text-sm text-night hover:bg-brass/85">
-                            {ACTION_LABELS[to]}
-                          </button>
-                        )}
+                        <button type="submit" className="bg-brass px-3 py-1.5 text-sm text-night hover:bg-brass/85">
+                          {ACTION_LABELS[to]}
+                        </button>
                       </form>
                     ),
                   )}

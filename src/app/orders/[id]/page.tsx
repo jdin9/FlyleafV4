@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
-import { ORDER_STATUS_LABELS, countryName, formatCad, isOrderStatus, orderLabel, type PriceBreakdown } from "@/lib/layout";
+import { DECLINE_REASONS, ORDER_STATUS_LABELS, isDeclineReason, countryName, formatCad, isOrderStatus, orderLabel, type PriceBreakdown } from "@/lib/layout";
 import { syncCheckout } from "@/lib/orders/payments";
 import { isStripeConfigured, stripe } from "@/lib/stripe/server";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
@@ -34,7 +34,7 @@ async function OrderDetails({ params, searchParams }: Props) {
   const supabase = await createClient();
   const { data: order } = await supabase
     .from("orders")
-    .select("id, number, status, product, book_count, price, total_cents, ship_country, shipping_name, shipping_address, tracking_number, stripe_session_id, saved_design_id, created_at")
+    .select("id, number, status, product, book_count, price, total_cents, ship_country, shipping_name, shipping_address, tracking_number, decline_reason, decline_message, stripe_session_id, saved_design_id, created_at")
     .eq("id", id)
     .maybeSingle();
   if (!order) notFound();
@@ -103,6 +103,12 @@ async function OrderDetails({ params, searchParams }: Props) {
           }
         />
         {order.tracking_number ? <Row label="Tracking" value={order.tracking_number} /> : null}
+        {order.decline_reason ? (
+          <Row
+            label="Why we couldn't print it"
+            value={[isDeclineReason(order.decline_reason) ? DECLINE_REASONS[order.decline_reason].label : null, order.decline_message].filter(Boolean).join(". ")}
+          />
+        ) : null}
       </dl>
 
       <h2 className="mt-8 font-display text-xl">Price</h2>

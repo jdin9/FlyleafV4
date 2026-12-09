@@ -42,11 +42,12 @@ The full product rules are in [SPEC.md](./SPEC.md).
 - [x] Checkout collects name, phone and shipping address (on Stripe's page), and has the **agreement checkboxes** (measurements and no refunds, proof approval, and the **copyright promise**, SPEC §3.3), plus the low-resolution and inches ones when they appeared. Every agreement is saved word for word with time, IP and browser. Database: `supabase/migrations/0004_orders.sql`.
 - [x] Each order freezes its design, the admin settings in force, the price, a private copy of the artwork, and the watermarked proof the customer approved.
 - [x] Stripe Checkout; a webhook (`/api/stripe/webhook`) marks the order paid. Signed with `STRIPE_WEBHOOK_SECRET`; unpaid checkouts are cleared when Stripe expires them.
-- [x] **Copyright review:** paid orders start as "Needs review" in **Admin → Orders**; the admin downloads the proof and clicks **Approve for printing**, or **Can't print this · refund** (refunds in full through Stripe).
+- [x] **Copyright review:** paid orders start as "Needs review" in **Admin → Orders**; the admin downloads the proof and clicks **Approve for printing**, or **Can't print this · refund**, choosing a reason from a list plus an optional message (migration 0006); it refunds in full through Stripe and emails the customer why.
 - [ ] Protected-names list (admin-editable) shows a "PDF only" note in the designer when a title matches.
 - [x] Admin production queue: new → printing → packed → shipped (tracking number required); print file download per order.
 - [x] Customer: order page with status, price, approved proof and agreements; "My orders" under My account.
-- [ ] **Customer emails:** confirmation with the proof, printing, shipped with tracking and the folding video, and the "did it fit?" check-in. All logged on the order. (Needs the web address and Resend; Stripe sends its own payment receipt meanwhile.)
+- [x] **Customer emails** through Resend (from orders@flyleafframes.com, replies to the owner's Gmail): confirmation with the proof attached, being printed, shipped with tracking, and refunded (with the decline reason). Logged on each order (`email_log`, migration 0005); each sent at most once.
+- [ ] "Did it fit?" check-in a few days after shipping (needs a daily scheduled job), and the folding video link once it's recorded.
 - [ ] Admin setting **"Offer PDF downloads" (off by default)**. When it's on, PDF delivery appears at checkout.
 - [ ] **Done when:** the owner buys their own design end to end with a Stripe test card, then with a real card. Test card: ✅ done (paid, webhook delivered, approved, print file, shipped). Real card: after the switch to live keys.
 
@@ -80,7 +81,7 @@ The full product rules are in [SPEC.md](./SPEC.md).
 - [ ] Quick check with a lawyer on the copyright rule, especially selling PDFs that use copyrighted titles or images, even for personal use.
 - [ ] Google sign-in: in Google Cloud → Google Auth Platform → **Branding**, add the logo, home page, privacy and terms links, and the new domain under Authorized domains; add the domain to the web client's JavaScript origins; then **Audience → Publish app**. It's in "Testing" until then, so only listed test users can use Google sign-in.
 - [ ] Optional: a custom Supabase auth domain, so Google's screen says Flyleaf Frames instead of the supabase.co address.
-- [ ] Connect Resend for sign-in and order emails (Supabase's built-in sender is heavily rate-limited).
+- [x] Connect Resend for sign-in and order emails (domain verified, RESEND_API_KEY in Vercel, Supabase custom SMTP).
 - [ ] Switch Stripe from test mode to live keys: a live **restricted** key (permissions: Checkout Sessions write, PaymentIntents read, Refunds write) and a live webhook to `https://www.flyleafframes.com/api/stripe/webhook` (same 4 events, Snapshot payloads), pasted into Vercel in place of the test values, then redeploy.
 - [ ] Deploy workflow: stop pushing straight to `main`; use preview branches and merge only after approval (see CLAUDE.md).
 

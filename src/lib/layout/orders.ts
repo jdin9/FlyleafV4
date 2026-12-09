@@ -113,3 +113,24 @@ export function isOrderStatus(value: unknown): value is OrderStatus {
 
 /** "#1042" */
 export const orderLabel = (number: number) => `#${number}`;
+
+// --- Declining an order ------------------------------------------------------------------------
+
+export type DeclineReason = "copyright_title" | "copyright_image" | "low_quality" | "measurements" | "layout" | "other";
+
+/** Why the admin can't print an order: a short label for the admin, and the sentence the customer reads. */
+export const DECLINE_REASONS: Record<DeclineReason, { label: string; customer: string | null }> = {
+  copyright_title: { label: "Copyrighted or trademarked title", customer: "it uses a copyrighted or trademarked book title, which we can't print." },
+  copyright_image: {
+    label: "Copyrighted images, logos or characters",
+    customer: "the picture uses copyrighted or trademarked images, logos or characters, which we can't print.",
+  },
+  low_quality: { label: "Picture quality too low", customer: "the picture's resolution is too low to print sharply at this size." },
+  measurements: { label: "Measurements look wrong", customer: "some of the book measurements look unlikely, and we didn't want to print covers that won't fit." },
+  layout: { label: "Text or design won't print well", customer: "parts of the text or design wouldn't print well on the covers." },
+  other: { label: "Other (explain in the message)", customer: null },
+};
+
+export function isDeclineReason(value: unknown): value is DeclineReason {
+  return typeof value === "string" && value in DECLINE_REASONS;
+}

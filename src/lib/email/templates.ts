@@ -2,7 +2,7 @@
  * The words of each order email (SPEC §8). Pure: give it the order's details, get back the subject,
  * an HTML version and a plain-text version.
  */
-import { countryName, formatCad, formatLength, orderLabel, type PriceBreakdown, type SavedBook, type Unit } from "../layout";
+import { DECLINE_REASONS, formatCad, formatLength, orderLabel, type PriceBreakdown, type SavedBook, type Unit, isDeclineReason } from "../layout";
 
 export const SITE_URL = "https://www.flyleafframes.com";
 export const EMAIL_FROM = "Flyleaf Frames <orders@flyleafframes.com>";
@@ -23,6 +23,8 @@ export type OrderEmailData = {
   shipCountry: string;
   agreements: { kind: string; wording: string }[];
   trackingNumber: string | null;
+  declineReason?: string | null;
+  declineMessage?: string | null;
 };
 
 export type EmailContent = { subject: string; html: string; text: string };
@@ -76,6 +78,11 @@ function render(subject: string, blocks: Block[]): EmailContent {
   };
 }
 
+const declineSentence = (data: OrderEmailData) => {
+  const reason = isDeclineReason(data.declineReason) ? DECLINE_REASONS[data.declineReason].customer : null;
+  return reason ? `, because ${reason}` : ".";
+};
+
 const greeting = (data: OrderEmailData) => (data.name ? `Hi ${data.name.split(" ")[0]},` : "Hi,");
 const orderUrl = (data: OrderEmailData) => `${SITE_URL}/orders/${data.id}`;
 const what = (data: OrderEmailData) =>
@@ -88,7 +95,7 @@ export function orderEmail(kind: OrderEmailKind, data: OrderEmailData): EmailCon
       return render(`Your Flyleaf Frames order ${order} is confirmed`, [
         { p: greeting(data) },
         {
-          p: `Thank you for your order! Your payment is in. Before printing, we check every design (you'll hear from us if anything needs changing), then print and ship it to ${countryName(data.shipCountry)}. Your approved proof is attached.`,
+          p: `Thank you for your order! Your payment is in. Before printing, we check every design (you'll hear from us if anything needs changing), then print your covers and ship them to you. Your approved proof is attached.`,
         },
         { button: { label: "View your order", href: orderUrl(data) } },
         {
@@ -110,7 +117,7 @@ export function orderEmail(kind: OrderEmailKind, data: OrderEmailData): EmailCon
     case "shipped":
       return render(`Your covers are on their way (order ${order})`, [
         { p: greeting(data) },
-        { p: `Your covers (${what(data)}) have shipped to ${countryName(data.shipCountry)}.` },
+        { p: `Your covers (${what(data)}) have shipped and are on their way to you.` },
         { rows: [["Tracking number", data.trackingNumber ?? "—"]] },
         { p: "When they arrive, fold along the printed marks and slip them onto your books. Measure twice, fold once!" },
         { button: { label: "View your order", href: orderUrl(data) } },
@@ -119,8 +126,9 @@ export function orderEmail(kind: OrderEmailKind, data: OrderEmailData): EmailCon
       return render(`We can't print order ${order}, so we've refunded you`, [
         { p: greeting(data) },
         {
-          p: `Thank you for your order. We check every design before printing, and unfortunately we can't print this one, usually because it uses copyrighted or trademarked titles, images or characters. We've refunded the full ${formatCad(data.totalCents)} to your card; it can take 5–10 days to appear.`,
+          p: `Thank you for your order. We check every design before printing, and unfortunately we can't print this one${declineSentence(data)} We've refunded the full ${formatCad(data.totalCents)} to your card; it can take 5–10 days to appear.`,
         },
+        ...(data.declineMessage ? [{ p: data.declineMessage }] : []),
         { p: "If you'd like to change the design and order again, or have questions, just reply to this email." },
         { button: { label: "View your order", href: orderUrl(data) } },
       ]);
